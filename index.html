@@ -14,6 +14,15 @@
   <meta name="description" content="Crie orçamentos e recibos profissionais pelo celular e envie em PDF ou imagem pelo WhatsApp.">
   <title>OrçaOn — Recibos e Plano Pro</title>
   <script>
+  // App da Play Store: a venda do Pro por Pix não aparece dentro do app da loja (regra de pagamentos do Google Play).
+  // O app da loja abre com ?origem=play; o celular guarda isso (preferência do aparelho).
+  try {
+    if (/[?&]origem=play\b/.test(location.search)) localStorage.setItem('orcaon_loja', 'play');
+    if (localStorage.getItem('orcaon_loja') === 'play') document.documentElement.classList.add('loja-play');
+  } catch (e) {}
+  window.lojaPlay = function () { return document.documentElement.classList.contains('loja-play'); };
+  </script>
+  <script>
   // Caixas de aviso do OrçaOn (no lugar das do navegador, que mostram "brunolemosxd.github.io diz")
   (function () {
     var fila = [], aberta = false;
@@ -90,6 +99,10 @@
 .plano-btn-pro{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:none;cursor:pointer;font-size:12px;font-weight:800;line-height:1.4;background:linear-gradient(135deg,#f7c52f,#e9a712);color:#2a1d00;box-shadow:0 0 12px rgba(247,197,47,.35)}
 .plano-btn-pro i{font-size:12px}
 .plano-btn-pro:active{transform:scale(.96)}
+/* App da Play Store: sem compra por fora (preços, Pix e botões de assinar ficam escondidos) */
+.so-play{display:none!important}
+html.loja-play .so-play{display:revert!important}
+html.loja-play .so-web,html.loja-play .bf-promo,html.loja-play #bf-faixa,html.loja-play #plano-btn-pro,html.loja-play .duo-free a,html.loja-play #recibo-preview-bloqueado button,html.loja-play #ab-pro-box,html.loja-play .op-planos,html.loja-play .oferta-pro-actions,html.loja-play .calc-trava button,html.loja-play #pagamento-pro-modal{display:none!important}
 /* Virar Pro chama atenção: balança e brilha a cada 4 s (parado o resto do tempo) */
 .plano-btn-pro{animation:proChama 4s ease-in-out 1.5s infinite;transform-origin:50% 60%}
 @keyframes proChama{
@@ -4174,7 +4187,7 @@ body.light .btn-remove-item{color:#b91c1c}
         <p class="hint" id="recibo-hint-preview" style="margin-bottom:10px">Preencha os campos abaixo e acompanhe o recibo sendo atualizado automaticamente.</p>
         <div id="recibo-preview-bloqueado" class="recibo-lock" style="display:none">
           <strong><i class="fas fa-crown"></i> Pré-visualização do recibo é exclusiva do plano Pro</strong>
-          <p>Preencha os campos abaixo e envie o recibo em PDF ou imagem. Assine o Pro para ver o recibo sendo montado antes de enviar.</p>
+          <p>Preencha os campos abaixo e envie o recibo em PDF ou imagem.<span class="so-web"> Assine o Pro para ver o recibo sendo montado antes de enviar.</span></p>
           <button type="button" class="btn-yellow-sm" onclick="abrirOfertaPro()">Assinar Pro</button>
         </div>
 
@@ -4609,6 +4622,7 @@ body.light .btn-remove-item{color:#b91c1c}
         </div>
       </div>
       <div id="oferta-pro-msg" class="oferta-pro-msg hidden" aria-live="polite"><h3 id="oferta-pro-msg-titulo"></h3><p id="oferta-pro-msg-texto"></p><ul><li><i class="fas fa-check" aria-hidden="true"></i>Orçamentos e recibos sem limite</li><li><i class="fas fa-check" aria-hidden="true"></i>Pré-orçamentos sem limite</li><li><i class="fas fa-check" aria-hidden="true"></i>Veja o recibo antes de enviar</li><li><i class="fas fa-check" aria-hidden="true"></i>Cópia de segurança na nuvem</li></ul></div>
+      <div class="so-play" style="margin-top:14px"><button type="button" class="btn-outline-lg" onclick="fecharOfertaPro()">Entendi</button></div>
       <div class="oferta-pro-actions"><button type="button" class="btn-primary-lg" onclick="escolherPlanoPro('anual')"><span class="bf-promo">🔥 </span>Quero o plano anual — R$ 60</button><button type="button" class="btn-outline-lg" onclick="escolherPlanoPro('mensal')">Quero o plano mensal — R$ 10</button><p class="hint">Pagamento por Pix. O Pro é liberado assim que confirmarmos.</p></div>
     </div>
   </div>
@@ -4664,7 +4678,7 @@ function abrirBannerApp(){
   m.classList.remove('hidden');
 }
 function fecharBannerApp(){const m=document.getElementById('app-banner-modal');if(m)m.classList.add('hidden');}
-function assinarProDoBanner(){fecharBannerApp();abrirOfertaPro();}
+function assinarProDoBanner(){fecharBannerApp();if(window.lojaPlay&&lojaPlay())return;abrirOfertaPro();}
 document.addEventListener('click',function(e){
   const l=e.target.closest&&e.target.closest('.logo-small');
   if(l){e.preventDefault();abrirBannerApp();}
@@ -4696,7 +4710,7 @@ const LEGAL_TEXTOS = {
 <li><b>Bibliotecas de terceiros</b> (Google/Firebase e Cloudflare) são carregadas pela internet e podem receber seu endereço IP.</li>
 <li><b>FormSubmit (envio de e-mail):</b> quando você envia uma sugestão de modelo, a foto/print e o texto passam por esse serviço e chegam por e-mail ao responsável pelo OrçaOn.</li>
 <li><b>WhatsApp e outros apps:</b> o PDF ou a imagem só sai do app quando você toca em compartilhar e escolhe o destinatário.</li>
-<li><b>Pagamento do Pro:</b> é feito por Pix no app do seu banco; o OrçaOn não recebe dados do seu cartão ou da sua conta bancária. O comprovante que você envia pelo WhatsApp (com o código da sua conta) é usado só para liberar o plano e guardado para controle financeiro e fiscal.</li>
+<li class="so-web"><b>Pagamento do Pro:</b> é feito por Pix no app do seu banco; o OrçaOn não recebe dados do seu cartão ou da sua conta bancária. O comprovante que você envia pelo WhatsApp (com o código da sua conta) é usado só para liberar o plano e guardado para controle financeiro e fiscal.</li>
 </ul>
 <h3>5. Dados dos seus clientes</h3>
 <p>Ao cadastrar dados de terceiros, você é responsável por ter autorização para usá-los. Use esses dados somente para os orçamentos e recibos que você emite.</p>
@@ -4727,7 +4741,7 @@ const LEGAL_TEXTOS = {
 <li>Usar o app de forma lícita, sem fraudar documentos nem prejudicar terceiros.</li>
 </ul>
 <h3>4. Plano gratuito e plano Pro</h3>
-<p>O plano gratuito inclui até 10 orçamentos e 10 recibos compartilhados ou baixados e 10 pré-orçamentos. O plano Pro libera recursos adicionais e custa R$ 10 por mês ou R$ 60 por ano. O pagamento é feito por Pix e o Pro é liberado na sua conta depois que o pagamento é confirmado. Não há renovação automática: ao fim do período, o plano volta a ser gratuito até um novo pagamento. Você pode desistir em até 7 dias após o pagamento e receber o valor de volta (Código de Defesa do Consumidor, art. 49), pedindo pelo botão Ajuda.</p>
+<p>O plano gratuito inclui até 10 orçamentos e 10 recibos compartilhados ou baixados e 10 pré-orçamentos. O plano Pro libera recursos adicionais.<span class="so-web"> Ele custa R$ 10 por mês ou R$ 60 por ano. O pagamento é feito por Pix e o Pro é liberado na sua conta depois que o pagamento é confirmado. Não há renovação automática: ao fim do período, o plano volta a ser gratuito até um novo pagamento. Você pode desistir em até 7 dias após o pagamento e receber o valor de volta (Código de Defesa do Consumidor, art. 49), pedindo pelo botão Ajuda.</span></p>
 <h3>5. Seus dados e backup</h3>
 <p>Os dados ficam no seu aparelho. Fazer cópia dos documentos importantes é sua responsabilidade: ao desinstalar o app ou limpar seus dados, eles podem ser perdidos.</p>
 <h3>6. Propriedade intelectual</h3>
@@ -4766,7 +4780,7 @@ const OFERTA_PRO_TEXTOS={
 // ===== Instalar o app (ícone na tela do celular, sem passar pela loja) =====
 let pedidoInstalacao = null;
 function appInstalado() {
-  try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || /origem=app/.test(location.search); } catch (_) { return false; }
+  try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || /origem=(app|play)/.test(location.search); } catch (_) { return false; }
 }
 // orcaon_instalar_fechado: 'instalado' = já instalou (não mostra mais); número = tocou no × (volta depois de 3 dias)
 function instalarAvisoEscondido() {
@@ -4822,7 +4836,8 @@ function abrirOfertaPro(motivo){
   const m=document.getElementById('oferta-pro-modal');if(!m)return;
   const box=document.getElementById('oferta-pro-msg'),t=OFERTA_PRO_TEXTOS[motivo];
   if(box){
-    if(t){document.getElementById('oferta-pro-msg-titulo').textContent=t[0];document.getElementById('oferta-pro-msg-texto').textContent=t[1];box.classList.remove('hidden');}
+    if(window.lojaPlay&&lojaPlay()){document.getElementById('oferta-pro-msg-titulo').textContent=t?t[0]:'Recurso do plano Pro';document.getElementById('oferta-pro-msg-texto').textContent='Este recurso faz parte do plano Pro.';box.classList.remove('hidden');}
+    else if(t){document.getElementById('oferta-pro-msg-titulo').textContent=t[0];document.getElementById('oferta-pro-msg-texto').textContent=t[1];box.classList.remove('hidden');}
     else box.classList.add('hidden');
   }
   m.classList.remove('hidden');
@@ -4848,6 +4863,7 @@ const PIX_PRO = {
 };
 let planoPixAtual = 'anual', codigoContaPix = '';
 async function escolherPlanoPro(plano) {
+  if (window.lojaPlay && lojaPlay()) { fecharOfertaPro(); return; }   // no app da loja não vende por fora
   const u = usuarioFirebase(), gid = googleIdOrca(u);
   if (!u || !gid) {
     fecharOfertaPro();
@@ -6015,7 +6031,7 @@ function calcularMaterial() {
   // acabou o grátis: resultado embaçado com o convite do Pro
   const travar = !calcLiberada() && !calcContados.has(calcAtual);
   host.classList.toggle('travado', travar);
-  if (travar) host.insertAdjacentHTML('beforeend', '<div class="calc-trava"><b>🔒 Seus 10 cálculos grátis acabaram</b><p>Vire Pro para usar a calculadora sem limite.</p><button type="button" class="btn-yellow-sm" onclick="abrirOfertaPro(\'limite-calc\')">Virar Pro</button></div>');
+  if (travar) host.insertAdjacentHTML('beforeend', '<div class="calc-trava"><b>🔒 Seus 10 cálculos grátis acabaram</b><p class="so-web">Vire Pro para usar a calculadora sem limite.</p><button type="button" class="btn-yellow-sm" onclick="abrirOfertaPro(\'limite-calc\')">Virar Pro</button></div>');
 }
 document.addEventListener('click', function (e) {
   const t = e.target.closest && e.target.closest('.calc-tipo, .calc-chip'); if (!t) return;
@@ -10992,7 +11008,7 @@ const COFRE_PREFIXO = 'orcaon_cofre_';
 function chaveDaConta(k) {
   if (k === 'assinaturaDigital' || k === 'profession' || k === 'professionChosenV2') return true;
   if (!k || k.indexOf('orcaon_') !== 0) return false;
-  if (['orcaon_aparelho_id', 'orcaon_boot_google', 'orcaon_instalar_fechado', 'orcaon_mic_aviso', 'orcaon_cad_fonte', 'orcaon_oferta_pro_pendente', DONO_DADOS_KEY, 'orcaon_plano', 'orcaon_pro_ativo', 'orcaon_admin_visto'].indexOf(k) >= 0) return false;
+  if (['orcaon_aparelho_id', 'orcaon_boot_google', 'orcaon_instalar_fechado', 'orcaon_mic_aviso', 'orcaon_cad_fonte', 'orcaon_loja', 'orcaon_oferta_pro_pendente', DONO_DADOS_KEY, 'orcaon_plano', 'orcaon_pro_ativo', 'orcaon_admin_visto'].indexOf(k) >= 0) return false;
   if (k.indexOf(COFRE_PREFIXO) === 0 || k.indexOf('orcaon_backup') === 0 || k.indexOf('orcaon_perfil_inicial_') === 0 || /compartilhados_total$/.test(k)) return false;
   return true;
 }
@@ -12123,7 +12139,7 @@ function exportarReciboSalvo(id){editarReciboSalvo(id);setTimeout(()=>{const s=d
 const compartilharReciboPDFOriginal = compartilharReciboPDF;
 compartilharReciboPDF = async function(acaoInicial='preview'){
   if(acaoInicial==='preview' && !usuarioTemPro()){
-    alert('A opção “Visualizar antes de enviar” está disponível somente no plano Pro. Assine o Pro para desbloquear esse recurso.');
+    alert('A opção “Visualizar antes de enviar” está disponível somente no plano Pro.' + (window.lojaPlay && lojaPlay() ? '' : ' Assine o Pro para desbloquear esse recurso.'));
     if(typeof abrirOfertaPro==='function') abrirOfertaPro();
     atualizarAcessoVisualizacaoRecibo();
     return;
