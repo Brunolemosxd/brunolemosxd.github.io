@@ -4245,9 +4245,9 @@ body.light .btn-remove-item{color:#b91c1c}
               </div>
               <div class="pl-box pl-body">
                 <div class="pl-l"><span class="k">Eu,</span><span class="v" id="pm-emitente"></span></div>
-                <div class="pl-l pl-doc"><span>inscrito(a) no CPF sob o nº</span><span class="v" id="pm-cpf-emitente"></span><span>e no RG nº</span><span class="v" id="pm-rg-emitente"></span></div>
+                <div class="pl-l pl-doc"><span>inscrito(a) no <span data-doc-rot="rec-cpf">CPF</span> sob o nº</span><span class="v" id="pm-cpf-emitente"></span><span data-doc-rg="rec-cpf">e no RG nº</span><span class="v" data-doc-rg="rec-cpf" id="pm-rg-emitente"></span></div>
                 <div class="pl-l"><span class="k">recebi de</span><span class="v" id="pm-cliente"></span></div>
-                <div class="pl-l pl-doc"><span>inscrito(a) no CPF sob o nº</span><span class="v" id="pm-cpf-cliente"></span><span>e no RG nº</span><span class="v" id="pm-rg-cliente"></span></div>
+                <div class="pl-l pl-doc"><span>inscrito(a) no <span data-doc-rot="rec-cpf-cliente">CPF</span> sob o nº</span><span class="v" id="pm-cpf-cliente"></span><span data-doc-rg="rec-cpf-cliente">e no RG nº</span><span class="v" data-doc-rg="rec-cpf-cliente" id="pm-rg-cliente"></span></div>
                 <div class="pl-l"><span class="k">a importância de R$</span><span class="v" id="pm-valor"></span></div>
                 <div class="pl-l"><span>(</span><span class="v" id="pm-extenso"></span><span>)</span></div>
                 <div class="pl-l pl-wrap"><span>referente ao pagamento de serviços de mão de obra relativos a</span><span class="v" id="pm-referente"></span></div>
@@ -4265,9 +4265,9 @@ body.light .btn-remove-item{color:#b91c1c}
               </div>
               <div class="pl-box pl-body">
                 <div class="pl-l"><span class="k">Eu,</span><span class="v" id="pl-emitente"></span></div>
-                <div class="pl-l"><span>inscrito(a) no CPF sob o nº</span><span class="v" id="pl-cpf-emitente"></span></div>
+                <div class="pl-l"><span>inscrito(a) no <span data-doc-rot="rec-cpf">CPF</span> sob o nº</span><span class="v" id="pl-cpf-emitente"></span></div>
                 <div class="pl-l"><span class="k">recebi de</span><span class="v" id="pl-cliente"></span></div>
-                <div class="pl-l"><span>inscrito(a) no CPF sob o nº</span><span class="v" id="pl-cpf-cliente"></span></div>
+                <div class="pl-l"><span>inscrito(a) no <span data-doc-rot="rec-cpf-cliente">CPF</span> sob o nº</span><span class="v" id="pl-cpf-cliente"></span></div>
                 <div class="pl-l"><span class="k">a importância de R$</span><span class="v" id="pl-valor"></span></div>
                 <div class="pl-l"><span>(</span><span class="v" id="pl-extenso"></span><span>)</span></div>
                 <div class="pl-l"><span>pelos serviços de</span><span class="v" id="pl-servico"></span><span>.</span></div>
@@ -4308,8 +4308,8 @@ body.light .btn-remove-item{color:#b91c1c}
               <p>Emitente <span class="linha-dot" id="prev-emitente"></span></p>
               <p id="prev-contato-emitente-linha">Contato <span class="linha-dot" id="prev-contato-emitente"></span></p>
               <p class="docs-linha">
-                CPF <span class="linha-dot doc" id="prev-cpf"></span>
-                <span class="rg-wrap">RG <span class="linha-dot doc" id="prev-rg"></span></span>
+                <span data-doc-rot="rec-cpf">CPF</span> <span class="linha-dot doc" id="prev-cpf"></span>
+                <span class="rg-wrap" data-doc-rg="rec-cpf">RG <span class="linha-dot doc" id="prev-rg"></span></span>
               </p>
             </div>
           </div>
@@ -4339,8 +4339,8 @@ body.light .btn-remove-item{color:#b91c1c}
           <input type="date" id="recibo-data">
           <label>Emitente (seu nome)</label>
           <input type="text" id="rec-emitente" placeholder="Seu nome ou empresa">
-          <label>CPF do emitente</label>
-          <input type="text" id="rec-cpf" placeholder="000.000.000-00">
+          <label>CPF ou CNPJ do emitente</label>
+          <input type="text" id="rec-cpf" placeholder="CPF ou CNPJ">
           <label>RG do emitente (opcional)</label>
           <input type="text" id="rec-rg" placeholder="00.000.000-0">
         </div>
@@ -8146,6 +8146,18 @@ function limparAssinaturaPJ() {
   if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
   atualizarRecibo();
 }
+// Recibo: escreve CNPJ quando o número tem 14 dígitos (e tira o RG, que é só de pessoa física)
+function atualizarRotulosDoc() {
+  document.querySelectorAll('[data-doc-rot]').forEach(el => {
+    const v = ((document.getElementById(el.dataset.docRot) || {}).value || '').replace(/\D/g, '');
+    el.textContent = v.length > 11 ? 'CNPJ' : 'CPF';
+  });
+  document.querySelectorAll('[data-doc-rg]').forEach(el => {
+    const v = ((document.getElementById(el.dataset.docRg) || {}).value || '').replace(/\D/g, '');
+    el.style.display = v.length > 11 ? 'none' : '';
+  });
+}
+document.addEventListener('input', e => { if (e.target && /^rec-cpf/.test(e.target.id || '')) atualizarRotulosDoc(); });
 function atualizarReciboPJ() {
   if (modeloReciboAtual !== 'Recibo de Pagamento PJ') return;
   const g = id => ((document.getElementById(id) || {}).value || '').trim();
@@ -8532,7 +8544,7 @@ function atualizarReciboBase() {
   if (extensoEl && valor.trim()) extensoEl.value = dinheiroPorExtenso(parseBRL(valor));
   set('prev-cliente', g('rec-cliente')); set('prev-extenso', extensoEl ? extensoEl.value : g('rec-extenso')); set('prev-extenso2', '');
   set('prev-referente', g('rec-referente')); set('prev-referente2', ''); set('prev-cidade', g('rec-cidade'));
-  set('prev-emitente', g('rec-emitente')); set('prev-cpf', g('rec-cpf')); set('prev-rg', g('rec-rg'));
+  set('prev-emitente', g('rec-emitente')); set('prev-cpf', g('rec-cpf')); set('prev-rg', g('rec-rg')); atualizarRotulosDoc();
   { const ec = dadosEmpresaPerfil().contato; set('prev-contato-emitente', ec);
     const linhaC = document.getElementById('prev-contato-emitente-linha'); if (linhaC) linhaC.style.display = ec ? '' : 'none'; }
   const dataVal=g('recibo-data');
@@ -8580,7 +8592,7 @@ function atualizarRecibo() {
   set('pl-valor', valor ? valor.replace(/^R\$\s*/, '') : '');
   set('pl-extenso', g('rec-extenso'));
   set('pl-emitente', g('rec-emitente')); set('pl-cpf-emitente', g('rec-cpf'));
-  set('pl-cliente', g('rec-cliente')); set('pl-cpf-cliente', g('rec-cpf-cliente'));
+  set('pl-cliente', g('rec-cliente')); set('pl-cpf-cliente', g('rec-cpf-cliente')); atualizarRotulosDoc();
   set('pl-servico', g('rec-referente')); set('pl-compl', g('rec-complemento-locacao'));
   set('pl-cidade', g('rec-cidade'));
   const dv = g('recibo-data');
@@ -8615,7 +8627,7 @@ function atualizarRecibo() {
   const rgv = v => String(v || '').replace(/^R\$\s*/, '');
   set('pm-numero', g('rec-numero') || '001'); set('pm-valor-topo', rgv(valor)); set('pm-valor', rgv(valor)); set('pm-extenso', g('rec-extenso'));
   set('pm-emitente', g('rec-emitente')); set('pm-cpf-emitente', g('rec-cpf')); set('pm-rg-emitente', g('rec-rg'));
-  set('pm-cliente', g('rec-cliente')); set('pm-cpf-cliente', g('rec-cpf-cliente')); set('pm-rg-cliente', g('rec-rg-cliente'));
+  set('pm-cliente', g('rec-cliente')); set('pm-cpf-cliente', g('rec-cpf-cliente')); set('pm-rg-cliente', g('rec-rg-cliente')); atualizarRotulosDoc();
   set('pm-referente', g('rec-referente')); set('pm-compl', g('rec-complemento-mo')); set('pm-cidade', g('rec-cidade'));
   if (dv) { const d2 = new Date(dv + 'T12:00:00'); set('pm-dia', String(d2.getDate()).padStart(2, '0')); set('pm-mes', MESES_PT[d2.getMonth()]); set('pm-ano', String(d2.getFullYear())); }
   else { set('pm-dia', ''); set('pm-mes', ''); set('pm-ano', ''); }
