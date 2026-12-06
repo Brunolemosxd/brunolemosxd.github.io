@@ -31,7 +31,7 @@ O arquivo gerado fica em `app/build/outputs/bundle/release/app-release.aab`.
 
 ## 3. Criar o app na Play Console
 1. Toque em **Criar app**.
-   - Nome: **OrçaOn**
+   - Nome: **OrçaOn - Orçamentos e Recibos** (máximo de 30 letras; no celular, embaixo do ícone, continua só "OrçaOn")
    - Idioma: Português (Brasil)
    - App ou jogo: App
    - Gratuito
@@ -69,8 +69,9 @@ O arquivo gerado fica em `app/build/outputs/bundle/release/app-release.aab`.
 O que **não** é coletado: localização, contatos do celular, áudio (o ditado por voz é feito pelo próprio Chrome e não é gravado), dados de pagamento e histórico de navegação.
 
 ## 5. Ficha da loja (Presença na loja > Ficha principal)
-- **Nome:** OrçaOn
-- **Descrição curta (até 80 letras):** Orçamentos e recibos profissionais em PDF, prontos para enviar pelo WhatsApp.
+- **Nome (até 30 letras):** OrçaOn - Orçamentos e Recibos
+- **Descrição curta (até 80 letras):** Faça orçamentos e recibos em PDF rápido e mande pelo WhatsApp do cliente.
+- Regras do Google para o nome: sem emoji, sem "melhor", "nº 1" ou "grátis" e sem tudo em MAIÚSCULAS.
 - **Descrição completa:**
   > Faça orçamentos e recibos com cara de empresa em segundos, direto do celular, e mande para o cliente pelo WhatsApp em PDF ou imagem.
   >
