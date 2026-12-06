@@ -39,6 +39,8 @@ O arquivo gerado fica em `app/build/outputs/bundle/release/app-release.aab`.
 3. Abra **Teste e lançamento > Configuração > Integridade do app > Assinatura do app** e copie a **impressão digital SHA-256** da *chave de assinatura do app*.
    - Mande para o Claude adicionar em `/.well-known/assetlinks.json`.
    - **Sem isso, a barra de endereço aparece** no app baixado da loja.
+   - Hoje ela fica em **Protegido com o Google Play > Proteção da Google Play Store > Gerencie a Assinatura de Apps do Google Play** (Chave clássica).
+   - Feito em 06/12/2026: chave da Play `82:1C:D3:E9:...:B7:96` já está no `assetlinks.json`, junto com a chave antiga do APK (`35:67:15:C3:...`). As duas precisam ficar.
 
 ## 4. Conteúdo do app (Política > Conteúdo do app)
 | Item | Resposta |
