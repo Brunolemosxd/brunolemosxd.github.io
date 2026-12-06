@@ -11547,7 +11547,7 @@ async function editarClienteCard(card){
     const lista=root.querySelector('.clientes-lista')||document.createElement('div');lista.className='clientes-lista';
     const busca=(perfilEl('clientes-busca')?.value||'').toLowerCase().trim();
     const visiveis=clientes.filter(c=>(c.nome+' '+(c.contato||'')).toLowerCase().includes(busca));
-    lista.innerHTML=visiveis.map(c=>`<div class="client-card" data-cliente-id="${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}" style="align-items:center"><div class="avatar">${escCliente(c.nome.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())}</div><div class="info"><strong>${escCliente(c.nome)}</strong>${c.contato?`<p>${escCliente(c.contato)}</p>`:''}${c.documento?`<p>${escCliente(c.documento)}</p>`:''}${c.endereco?`<p>${escCliente(c.endereco)}</p>`:''}</div><div class="client-management-actions"><button type="button" class="btn-dark-sm" onclick="editarClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Editar</button><button type="button" class="btn-delete-small" onclick="excluirClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Excluir</button></div></div>`).join('')||'<p class="hint" style="text-align:center;padding:18px">Nenhum cliente encontrado.</p>';
+    lista.innerHTML=visiveis.map(c=>`<div class="client-card" data-cliente-id="${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}" style="align-items:center"><div class="avatar">${escCliente(c.nome.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())}</div><div class="info"><strong>${escCliente(c.nome)}</strong>${c.contato?`<p>${escCliente(c.contato)}</p>`:''}${c.documento?`<p>${escCliente(c.documento)}</p>`:''}${c.endereco?`<p>${escCliente(c.endereco)}</p>`:''}</div><div class="cli-novo-acoes"><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','orc')">📄<span>Orçamento</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','rec')">🧾<span>Recibo</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','pre')">📐<span>Medição</span></button></div><div class="client-management-actions"><button type="button" class="btn-dark-sm" onclick="editarClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Editar</button><button type="button" class="btn-delete-small" onclick="excluirClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Excluir</button></div></div>`).join('')||'<p class="hint" style="text-align:center;padding:18px">Nenhum cliente encontrado.</p>';
     root.querySelectorAll('.client-card').forEach(x=>{if(!lista.contains(x))x.remove();});
     root.appendChild(lista);
     const count=perfilEl('clientes-contagem');if(count)count.textContent=clientes.length+' cadastrado'+(clientes.length===1?'':'s');
@@ -11604,6 +11604,39 @@ async function editarClienteCard(card){
     gravarClientes();renderClientes();
   };
 
+  // Aba Clientes: começar orçamento, recibo ou medição já com os dados do cliente
+  let cliPend=null; // {tipo, c, t}
+  function pegarPend(tipo){const p=cliPend;if(!p||p.tipo!==tipo||Date.now()-p.t>10*60*1000)return null;cliPend=null;return p.c;}
+  function porValor(id,v){const el=document.getElementById(id);if(!el||v==null||v==='')return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
+  window.novoDocParaCliente=function(id,tipo){
+    const c=clientes.find(x=>String(x.id)===String(id));if(!c)return;
+    if(tipo==='pre'){
+      if(typeof novoPreOrcamento!=='function')return;
+      const antes=typeof preAtual!=='undefined'&&preAtual?preAtual.id:null;
+      novoPreOrcamento();
+      if(typeof preAtual==='undefined'||!preAtual||preAtual.id===antes)return; // limite do grátis: abriu o convite do Pro
+      preAtual.cliente=c.nome||'';if(c.endereco)preAtual.local=c.endereco;
+      porValor('pre-cliente',preAtual.cliente);porValor('pre-local',c.endereco||'');
+      try{salvarPreAtual();}catch(e){}
+      return;
+    }
+    cliPend={tipo,c,t:Date.now()};
+    if(tipo==='orc')novoOrcamentoEscolhendoModelo();
+    else abrirModelosRecibo();
+  };
+  const goNovoOrcOrig=window.goToNewBudget;
+  window.goToNewBudget=function(){
+    const r=goNovoOrcOrig.apply(this,arguments);const c=pegarPend('orc');
+    if(c)setTimeout(function(){const sel=document.getElementById('orc-cliente-salvo');if(sel)sel.value=String(c.id);window.preencherClienteSalvo(c.id);},30);
+    return r;
+  };
+  const selReciboOrig=window.selecionarModeloRecibo;
+  window.selecionarModeloRecibo=function(){
+    const r=selReciboOrig.apply(this,arguments);const c=pegarPend('rec');
+    if(c)setTimeout(function(){porValor('rec-cliente',c.nome);porValor('rec-contato',c.contato);porValor('rec-cpf-cliente',c.documento);if(typeof atualizarRecibo==='function')atualizarRecibo();},60);
+    return r;
+  };
+
   window.popularClientesOrc=function(){
     const sel=document.getElementById('orc-cliente-salvo');if(!sel)return;
     sel.innerHTML='<option value="">Selecionar cliente salvo…</option>'+clientes.map(c=>'<option value="'+escCliente(c.id)+'">'+escCliente(c.nome)+(c.contato?' — '+escCliente(c.contato):'')+'</option>').join('');
@@ -11623,7 +11656,7 @@ async function editarClienteCard(card){
     return '<div class="budget-card" style="cursor:default;position:relative" data-orcamento-id="'+Number(o.id)+'"><div class="bc-left" role="button" tabindex="0" onclick="editarOrcamento('+Number(o.id)+')"><span class="bc-id">#'+esc(o.numero)+'</span><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.cliente)+'</p></div><div class="bc-right"><span class="status '+(st==='Total recebido'?'green':enviado?'yellow':'gray')+'">'+esc(st)+'</span><strong>'+fmtBRL(o.total)+'</strong><p>'+fmtData(o.data)+'</p></div><div class="budget-actions"><button type="button" class="btn-budget-act edit" onclick="event.stopPropagation();editarOrcamento('+Number(o.id)+')">Editar</button><button type="button" class="btn-budget-act pdf" onclick="event.stopPropagation();emitirOrcamentoCard('+Number(o.id)+',\'pdf\')">Emitir PDF</button><button type="button" class="btn-budget-act img" onclick="event.stopPropagation();emitirOrcamentoCard('+Number(o.id)+',\'png\')">Emitir imagem</button><button type="button" class="btn-budget-act layout" onclick="event.stopPropagation();escolherLayoutOrcamento('+Number(o.id)+')">Emitir com outro modelo</button><button type="button" class="btn-delete-budget" onclick="event.stopPropagation();excluirOrcamentoOrcaOn('+Number(o.id)+')">Excluir</button></div></div>';
   };
   window.excluirOrcamentoOrcaOn=async function(id){const o=orcamentos.find(x=>Number(x.id)===Number(id));if(!o)return;if(!await orcaonConfirmar('Excluir o orçamento #'+(o.numero||'')+' de '+(o.cliente||'cliente')+'? Esta ação não pode ser desfeita.'))return;orcamentos=orcamentos.filter(x=>Number(x.id)!==Number(id));gravarOrcamentos();if(Number(ultimoOrcamentoId)===Number(id))ultimoOrcamentoId=null;renderOrcamentos();};
-  function injectStyle(){if(document.getElementById('orcaon-crud-style'))return;const st=document.createElement('style');st.id='orcaon-crud-style';st.textContent='.client-management-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.client-management-actions .btn-dark-sm,.client-management-actions .btn-delete-small{font-size:11px;padding:8px 9px;white-space:nowrap}.btn-delete-small,.btn-delete-budget{background:#b91c1c;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer}.btn-delete-small{padding:8px 10px}.btn-delete-budget{position:absolute;bottom:10px;right:12px;padding:8px 11px;font-size:12px}.budget-card{margin-bottom:12px}@media(max-width:420px){.client-card{align-items:flex-start!important;flex-wrap:wrap}.client-management-actions{width:100%;padding-left:58px}.client-management-actions button{flex:1}.budget-card{padding-bottom:58px!important}}';document.head.appendChild(st);}
+  function injectStyle(){if(document.getElementById('orcaon-crud-style'))return;const st=document.createElement('style');st.id='orcaon-crud-style';st.textContent='.cli-novo-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:12px 0 8px}.cli-novo-acoes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:12px;border:1.5px solid #F4C430;background:rgba(244,196,48,.1);color:inherit;font-size:20px;line-height:1.1;cursor:pointer}.cli-novo-acoes button span{font-size:12.5px;font-weight:700}'+'.client-management-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.client-management-actions .btn-dark-sm,.client-management-actions .btn-delete-small{font-size:11px;padding:8px 9px;white-space:nowrap}.btn-delete-small,.btn-delete-budget{background:#b91c1c;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer}.btn-delete-small{padding:8px 10px}.btn-delete-budget{position:absolute;bottom:10px;right:12px;padding:8px 11px;font-size:12px}.budget-card{margin-bottom:12px}@media(max-width:420px){.client-card{align-items:flex-start!important;flex-wrap:wrap}.client-management-actions{width:100%;padding-left:58px}.client-management-actions button{flex:1}.budget-card{padding-bottom:58px!important}}';document.head.appendChild(st);}
   document.addEventListener('DOMContentLoaded',()=>{carregarDadosPerfilOrca();injectStyle();renderClientes();const search=perfilEl('clientes-busca');if(search)search.addEventListener('input',renderClientes);if(typeof renderOrcamentos==='function')renderOrcamentos();});
   // Handles the case where this script is evaluated after DOMContentLoaded.
   if(document.readyState!=='loading'){carregarDadosPerfilOrca();injectStyle();renderClientes();if(typeof renderOrcamentos==='function')renderOrcamentos();const search=perfilEl('clientes-busca');if(search&&!search.dataset.bound) {search.dataset.bound='1';search.addEventListener('input',renderClientes);}}
