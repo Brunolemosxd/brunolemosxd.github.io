@@ -378,6 +378,9 @@ body.light .recibo-acoes>button[onclick*="'png'"]{color:#15803d;border-color:#15
 .pj-sign-box canvas{display:block;width:100%;height:130px;touch-action:none;cursor:crosshair}
 .ass-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .ass-acoes .btn-dark-sm{margin:0}
+.ass-tirar-bt{display:block;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:12px;border:2px solid #e05252;background:transparent;color:#e05252;font-weight:700;font-size:15px;cursor:pointer}
+.ass-tirar-bt.desligada{border-color:#2BD67B;color:#1f9d5a;background:rgba(43,214,123,.08)}
+.ass-off .pj-sign-box,.ass-off .ass-acoes,.ass-off .hint{opacity:.35;pointer-events:none}
 .ass-padrao{font-size:12px;color:var(--text-muted,#94a3b8);margin:8px 0 0;line-height:1.45}
 .signature-box canvas,.pj-sign-box canvas,.orc-sign-box canvas{background:#0b1c2c!important;background-color:#0b1c2c!important}
 .signature-box,.pj-sign-box,.orc-sign-box{background:#0b1c2c!important;background-image:linear-gradient(#0b1c2c,#0b1c2c)!important;color-scheme:dark;forced-color-adjust:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -4040,7 +4043,7 @@ body.light .btn-remove-item{color:#b91c1c}
           <label for="orc-s3-titulo">Título do orçamento</label>
           <input type="text" id="orc-s3-titulo" placeholder="Orçamento de Produtos e Serviços">
         </div>
-        <details class="form-card perfil-sec doc-sec" id="orc-sec-ass" data-op="marca"><summary><span class="perfil-sec-tit"><b>Assinatura digital</b><small id="orc-sec-ass-st"></small></span></summary><div class="perfil-sec-corpo"><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-weight:600"><input type="checkbox" id="orc-form-sign" checked style="width:auto;margin:0"> Incluir assinatura digital neste orçamento</label><div class="pj-sign-box ass-travada" id="orc-doc-ass-box"><canvas id="orc-doc-ass-canvas" width="360" height="130"></canvas><button type="button" class="ass-lock-bt" onclick="travarAssinatura('orc-doc-ass-box',false)">✏️ Editar assinatura</button><button type="button" class="ass-ok-bt" onclick="travarAssinatura('orc-doc-ass-box',true)">✓ Pronto</button></div><p class="hint">Aparece aqui a assinatura que vai no orçamento (a do Perfil, se você não fizer outra). Para mudar, toque em Editar assinatura.</p><div class="ass-acoes"><button type="button" class="btn-dark-sm" onclick="padUsarPerfil('orc')">Usar assinatura do perfil</button><button type="button" class="btn-dark-sm" onclick="padDesfazer('orc')">↶ Desfazer</button><button type="button" class="btn-dark-sm" onclick="padLimpar('orc')">Limpar assinatura</button><button type="button" class="btn-dark-sm" onclick="document.getElementById('orc-doc-ass-upload').click()">Importar PNG</button><input type="file" id="orc-doc-ass-upload" accept="image/png" style="display:none" onchange="padImportar('orc',event)"></div><p class="ass-padrao">Para importar: PNG de até 2 MB, mínimo 300×80 px, formato horizontal, assinatura escura em fundo branco ou transparente.</p></div></details>
+        <details class="form-card perfil-sec doc-sec" id="orc-sec-ass" data-op="marca"><summary><span class="perfil-sec-tit"><b>Assinatura digital</b><small id="orc-sec-ass-st"></small></span></summary><div class="perfil-sec-corpo"><input type="checkbox" id="orc-form-sign" checked hidden aria-hidden="true"><div class="pj-sign-box ass-travada" id="orc-doc-ass-box"><canvas id="orc-doc-ass-canvas" width="360" height="130"></canvas><button type="button" class="ass-lock-bt" onclick="travarAssinatura('orc-doc-ass-box',false)">✏️ Editar assinatura</button><button type="button" class="ass-ok-bt" onclick="travarAssinatura('orc-doc-ass-box',true)">✓ Pronto</button></div><button type="button" class="ass-tirar-bt" id="orc-ass-tirar" onclick="alternarAssinaturaDoc('orc')">🚫 Tirar a assinatura deste orçamento</button><p class="hint">Aparece aqui a assinatura que vai no orçamento (a do Perfil, se você não fizer outra). Para mudar, toque em Editar assinatura.</p><div class="ass-acoes"><button type="button" class="btn-dark-sm" onclick="padUsarPerfil('orc')">Usar assinatura do perfil</button><button type="button" class="btn-dark-sm" onclick="padDesfazer('orc')">↶ Desfazer</button><button type="button" class="btn-dark-sm" onclick="padLimpar('orc')">Limpar assinatura</button><button type="button" class="btn-dark-sm" onclick="document.getElementById('orc-doc-ass-upload').click()">Importar PNG</button><input type="file" id="orc-doc-ass-upload" accept="image/png" style="display:none" onchange="padImportar('orc',event)"></div><p class="ass-padrao">Para importar: PNG de até 2 MB, mínimo 300×80 px, formato horizontal, assinatura escura em fundo branco ou transparente.</p></div></details>
         <details class="form-card perfil-sec doc-sec" id="orc-sec-ajuste" data-op="marca"><summary><span class="perfil-sec-tit"><b>Ajuste da assinatura</b><small id="orc-sec-ajuste-st"></small></span></summary><div class="perfil-sec-corpo"><div id="orc-ass-bloco-form"></div></div></details>
         <details class="form-card perfil-sec doc-sec" id="orc-sec-logo" data-op="marca"><summary><span class="perfil-sec-tit"><b>Logotipo da empresa</b><small id="orc-sec-logo-st"></small></span></summary><div class="perfil-sec-corpo">
         <div class="recibo-logo-card" id="orc-logo-card">
@@ -4345,7 +4348,7 @@ body.light .btn-remove-item{color:#b91c1c}
           <input type="text" id="rec-rg" placeholder="00.000.000-0">
         </div>
 
-        <details class="form-card perfil-sec doc-sec" id="rec-sec-ass"><summary><span class="perfil-sec-tit"><b>Assinatura digital</b><small id="rec-sec-ass-st"></small></span></summary><div class="perfil-sec-corpo"><div class="pj-sign-box ass-travada" id="rec-doc-ass-box"><canvas id="rec-doc-ass-canvas" width="360" height="130"></canvas><button type="button" class="ass-lock-bt" onclick="travarAssinatura('rec-doc-ass-box',false)">✏️ Editar assinatura</button><button type="button" class="ass-ok-bt" onclick="travarAssinatura('rec-doc-ass-box',true)">✓ Pronto</button></div><p class="hint">Aparece aqui a assinatura que vai no recibo (a do Perfil, se você não fizer outra). Para mudar, toque em Editar assinatura.</p><div class="ass-acoes"><button type="button" class="btn-dark-sm" onclick="padUsarPerfil('rec')">Usar assinatura do perfil</button><button type="button" class="btn-dark-sm" onclick="padDesfazer('rec')">↶ Desfazer</button><button type="button" class="btn-dark-sm" onclick="padLimpar('rec')">Limpar assinatura</button><button type="button" class="btn-dark-sm" onclick="document.getElementById('rec-doc-ass-upload').click()">Importar PNG</button><input type="file" id="rec-doc-ass-upload" accept="image/png" style="display:none" onchange="padImportar('rec',event)"></div><p class="ass-padrao">Para importar: PNG de até 2 MB, mínimo 300×80 px, formato horizontal, assinatura escura em fundo branco ou transparente.</p></div></details>
+        <details class="form-card perfil-sec doc-sec" id="rec-sec-ass"><summary><span class="perfil-sec-tit"><b>Assinatura digital</b><small id="rec-sec-ass-st"></small></span></summary><div class="perfil-sec-corpo"><div class="pj-sign-box ass-travada" id="rec-doc-ass-box"><canvas id="rec-doc-ass-canvas" width="360" height="130"></canvas><button type="button" class="ass-lock-bt" onclick="travarAssinatura('rec-doc-ass-box',false)">✏️ Editar assinatura</button><button type="button" class="ass-ok-bt" onclick="travarAssinatura('rec-doc-ass-box',true)">✓ Pronto</button></div><button type="button" class="ass-tirar-bt" id="rec-ass-tirar" onclick="alternarAssinaturaDoc('rec')">🚫 Tirar a assinatura deste recibo</button><p class="hint">Aparece aqui a assinatura que vai no recibo (a do Perfil, se você não fizer outra). Para mudar, toque em Editar assinatura.</p><div class="ass-acoes"><button type="button" class="btn-dark-sm" onclick="padUsarPerfil('rec')">Usar assinatura do perfil</button><button type="button" class="btn-dark-sm" onclick="padDesfazer('rec')">↶ Desfazer</button><button type="button" class="btn-dark-sm" onclick="padLimpar('rec')">Limpar assinatura</button><button type="button" class="btn-dark-sm" onclick="document.getElementById('rec-doc-ass-upload').click()">Importar PNG</button><input type="file" id="rec-doc-ass-upload" accept="image/png" style="display:none" onchange="padImportar('rec',event)"></div><p class="ass-padrao">Para importar: PNG de até 2 MB, mínimo 300×80 px, formato horizontal, assinatura escura em fundo branco ou transparente.</p></div></details>
         <details class="form-card perfil-sec doc-sec" id="rec-sec-ajuste"><summary><span class="perfil-sec-tit"><b>Ajuste da assinatura</b><small id="rec-sec-ajuste-st"></small></span></summary><div class="perfil-sec-corpo"><div id="rec-ass-bloco"></div></div></details>
         <details class="form-card perfil-sec doc-sec" id="rec-sec-logo"><summary><span class="perfil-sec-tit"><b>Logotipo da empresa</b><small id="rec-sec-logo-st"></small></span></summary><div class="perfil-sec-corpo">
         <div class="recibo-logo-card" id="recibo-logo-card">
@@ -8017,7 +8020,27 @@ function ajustarFormularioRecibo(nome) {
 let pjAssinaturaData = '';   // assinatura feita neste recibo (vale para todos os modelos de recibo)
 let orcAssinaturaData = '';  // assinatura feita neste orçamento (guardada junto com ele)
 function assinaturaPerfil() { try { return localStorage.getItem('assinaturaDigital') || ''; } catch (e) { return ''; } }
-function assinaturaDoRecibo() { return pjAssinaturaData || assinaturaPerfil(); }
+let recAssinaturaOn = true;  // botão "Tirar a assinatura deste recibo"
+function assinaturaDoRecibo() { return recAssinaturaOn ? (pjAssinaturaData || assinaturaPerfil()) : ''; }
+function assinaturaDocLigada(k) {
+  if (k === 'rec') return recAssinaturaOn;
+  const m = document.getElementById('orc-model-sign'); return !m || m.checked;
+}
+function ligarAssinaturaDoc(k, on) {
+  if (k === 'rec') { recAssinaturaOn = on; if (typeof atualizarRecibo === 'function') atualizarRecibo(); try { renderBlocoAss('rec-ass-bloco', 'recibo'); } catch (e) {} }
+  else { const fs = document.getElementById('orc-form-sign'); if (fs && fs.checked !== on) { fs.checked = on; fs.dispatchEvent(new Event('change')); } }
+  atualizarResumoSecoes();
+}
+function alternarAssinaturaDoc(k) { ligarAssinaturaDoc(k, !assinaturaDocLigada(k)); }
+function atualizarBotoesTirarAss() {
+  [['orc', 'orçamento'], ['rec', 'recibo']].forEach(([k, doc]) => {
+    const b = document.getElementById(k + '-ass-tirar'); if (!b) return;
+    const on = assinaturaDocLigada(k);
+    b.textContent = on ? '🚫 Tirar a assinatura deste ' + doc : '✅ Colocar a assinatura de volta';
+    b.classList.toggle('desligada', !on);
+    const corpo = b.closest('.perfil-sec-corpo'); if (corpo) corpo.classList.toggle('ass-off', !on);
+  });
+}
 // Quadro "Assinatura digital" do orçamento (orc) e do recibo (rec)
 const PADS_ASS = {
   orc: { get: () => orcAssinaturaData, set: v => { orcAssinaturaData = v; try { renderBlocosAssOrc(); } catch (e) {} atualizarResumoSecoes(); } },
@@ -8076,9 +8099,10 @@ function atualizarResumoSecoes() {
   if (fs && incl) fs.checked = incl.checked;
   const orcOn = !incl || incl.checked;
   st('orc-sec-ass-st', !orcOn ? 'Desligada: o orçamento vai sem assinatura' : orcAssinaturaData ? 'Feita neste orçamento' : assinaturaPerfil() ? 'Usando a do Perfil' : 'Sem assinatura (faça a sua em Perfil)');
-  st('rec-sec-ass-st', pjAssinaturaData ? 'Feita neste recibo' : assinaturaPerfil() ? 'Usando a do Perfil' : 'Sem assinatura (faça a sua em Perfil)');
+  st('rec-sec-ass-st', !recAssinaturaOn ? 'Desligada: o recibo vai sem assinatura' : pjAssinaturaData ? 'Feita neste recibo' : assinaturaPerfil() ? 'Usando a do Perfil' : 'Sem assinatura (faça a sua em Perfil)');
   const mo = typeof modeloOrcamentoEscolhido !== 'undefined' ? modeloOrcamentoEscolhido : '', mr = typeof modeloReciboAtual !== 'undefined' ? modeloReciboAtual : '';
   try { st('orc-sec-ajuste-st', assTemAjusteProprio(mo) ? 'Ajustada para este modelo' : 'Posição padrão'); st('rec-sec-ajuste-st', assTemAjusteProprio(mr) ? 'Ajustada para este modelo' : 'Posição padrão'); } catch (e) {}
+  atualizarBotoesTirarAss();
   st('orc-sec-logo-st', temLogo('orc-logo-card') ? 'Logotipo carregado' : 'Sem logotipo');
   st('rec-sec-logo-st', temLogo('recibo-logo-card') ? 'Logotipo carregado' : 'Sem logotipo');
 }
@@ -10385,6 +10409,7 @@ function renderBlocosAssOrc() { renderBlocoAss('orc-ass-bloco', 'orcamento'); re
 function renderBlocoAss(hostId, tipo) {
   const host = document.getElementById(hostId); if (!host) return;
   if (tipo === 'orcamento') { const cb = document.getElementById('orc-model-sign'); host.style.display = (cb && !cb.checked) ? 'none' : ''; }
+  if (tipo === 'recibo') host.style.display = recAssinaturaOn ? '' : 'none';
   if (!host.dataset.pronto) {
     host.dataset.pronto = '1';
     host.className = 'ass-ajuste ass-bloco';
@@ -12036,6 +12061,7 @@ function atualizarBarraRecibos(){
 function novoReciboDireto(){
   if(!podeCriarRecibo()) return;
   reciboEmEdicaoId = null;
+  recAssinaturaOn = true;
   selecionarModeloRecibo('Recibo Simples');
 }
 function atualizarBarraGratuita(){
