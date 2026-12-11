@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1C2C">
+<title>Baixar o OrçaOn</title>
+<meta name="description" content="Orçamentos e recibos com a sua logo, direto do celular. Baixe grátis o OrçaOn.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="OrçaOn">
+<meta property="og:title" content="Baixe grátis o OrçaOn">
+<meta property="og:description" content="Orçamentos e recibos com a sua logo, direto do celular.">
+<meta property="og:url" content="https://brunolemosxd.github.io/baixar/">
+<meta property="og:image" content="https://brunolemosxd.github.io/icon-512.png">
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#0B1C2C;color:#fff;font:17px/1.5 system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+main{width:100%;max-width:420px;text-align:center}
+img{width:120px;height:120px;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+h1{font-size:42px;font-weight:900;margin-top:18px;letter-spacing:-1px}h1 b{color:#2BD67B}
+p.t{color:#CFE0F0;margin-top:6px;font-weight:600}
+.btn{display:block;margin-top:28px;background:#F4C430;color:#0B1C2C;text-decoration:none;font-weight:900;font-size:20px;border-radius:16px;padding:18px}
+.sec{display:block;margin-top:12px;color:#F4C430;font-weight:700;text-decoration:none;border:2px solid #F4C430;border-radius:16px;padding:14px}
+.dica{margin-top:22px;background:#132A40;border:1px solid #1E3A50;border-radius:14px;padding:14px;font-size:15px;color:#CFE0F0;text-align:left}
+.dica b{color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icon-512.png" alt="">
+  <h1>Orça<b>On</b></h1>
+  <p class="t">Orçamentos e recibos com a sua logo, direto do celular.</p>
+
+  <div id="android">
+    <a class="btn" id="bt-play" href="https://play.google.com/store/apps/details?id=com.orcaon.app">▶ Baixar grátis na Play Store</a>
+    <div class="dica" id="dica-insta" hidden>Se a loja não abrir, toque nos <b>3 pontinhos</b> no canto de cima e escolha <b>Abrir no navegador</b> (ou no Chrome).</div>
+  </div>
+
+  <div id="iphone" hidden>
+    <a class="btn" href="/instalar/">📲 Instalar no iPhone</a>
+    <div class="dica">No iPhone o OrçaOn é instalado pelo <b>Safari</b>: abra o link, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</div>
+  </div>
+
+  <a class="sec" href="/">Usar pelo navegador</a>
+</main>
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua);
+  if (ios) { document.getElementById('android').hidden = true; document.getElementById('iphone').hidden = false; return; }
+  if (android) {
+    var web = 'https://play.google.com/store/apps/details?id=com.orcaon.app';
+    // Abre o app da Play Store direto (funciona também dentro do Instagram/Facebook)
+    document.getElementById('bt-play').href = 'intent://details?id=com.orcaon.app#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    if (dentroDeApp) document.getElementById('dica-insta').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
