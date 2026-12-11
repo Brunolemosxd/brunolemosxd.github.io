@@ -3680,8 +3680,7 @@ body.light .btn-remove-item{color:#b91c1c}
               <div class="plano-linha"><span id="plano-selo" class="plano-selo plano-free" aria-live="polite"><i class="fas fa-leaf" aria-hidden="true"></i><span>Gratuito</span></span><button type="button" id="plano-btn-pro" class="plano-btn-pro" onclick="abrirOfertaPro()"><i class="fas fa-crown" aria-hidden="true"></i><span>Virar Pro</span><em class="bf-promo bf-tag">BLACK FRIDAY</em></button></div>
             </div>
             <div class="greeting-buttons">
-              <button class="btn-yellow-sm" onclick="novoOrcamentoEscolhendoModelo()">+ Orçamento</button>
-              <button class="btn-recibo-sm" onclick="abrirModelosRecibo()">+ Recibo</button>
+              <button type="button" class="btn-arec" id="btn-arec" onclick="abrirAReceber()"><span class="btn-arec-badge" id="btn-arec-badge" hidden></span><span class="btn-arec-tit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>A receber</span><span class="btn-arec-val" id="btn-arec-val">Cadastrar</span></button>
               <button class="btn-medir-sm" onclick="abrirPreOrcamentos()">📐 Medir</button>
             </div>
           </div>
@@ -3747,6 +3746,8 @@ body.light .btn-remove-item{color:#b91c1c}
               <span class="dock-txt">Novo<b>Recibo</b></span>
             </button>
           </div>
+
+          <div id="arec-home"></div>
 
           <div class="recent-section">
             <div class="section-header">
@@ -3896,6 +3897,11 @@ body.light .btn-remove-item{color:#b91c1c}
             <span class="wa-orbit">☏</span><span class="wa-copy"><span class="wa-kicker">SUPORTE ORÇAON</span><strong>Vamos conversar?</strong><p>Toque para falar com nossa equipe pelo WhatsApp.</p><span class="wa-faq"><span>• Como faço um orçamento?</span><span>• Como envio um recibo?</span><span>• Preciso de ajuda com o app</span></span></span><span class="wa-cta">Abrir WhatsApp ↗</span>
           </a>
           <div class="profile-actions">
+            <div class="action-item" id="item-tema-natal" style="display:none" onclick="alternarTemaNatal()">
+              <span aria-hidden="true" style="width:20px;text-align:center">🎄</span>
+              <span id="tema-natal-txt">Tema de Natal: ligado</span>
+              <i class="fas fa-chevron-right"></i>
+            </div>
             <div class="action-item" id="item-avaliar-app" style="display:none" onclick="avaliarNaPlayStore()">
               <i class="fas fa-star"></i>
               <span>Avaliar no Play Store</span>
@@ -9245,7 +9251,7 @@ function abrirAtendimento() {
 // Se ficar vazio e o app estiver aberto por um site (http/https), usa o endereço atual.
 const LINK_APP_ORCAON = '';
 // ID do app na Play Store (ex.: com.seudominio.orcaon). Enquanto vazio, o item "Avaliar" fica oculto.
-const PLAY_STORE_ID = '';
+const PLAY_STORE_ID = 'com.orcaon.app';
 function avaliarNaPlayStore() {
   if (!PLAY_STORE_ID) return;
   window.open('https://play.google.com/store/apps/details?id=' + encodeURIComponent(PLAY_STORE_ID), '_blank');
@@ -11053,7 +11059,7 @@ const COFRE_PREFIXO = 'orcaon_cofre_';
 function chaveDaConta(k) {
   if (k === 'assinaturaDigital' || k === 'profession' || k === 'professionChosenV2') return true;
   if (!k || k.indexOf('orcaon_') !== 0) return false;
-  if (['orcaon_aparelho_id', 'orcaon_boot_google', 'orcaon_instalar_fechado', 'orcaon_mic_aviso', 'orcaon_cad_fonte', 'orcaon_loja', 'orcaon_oferta_pro_pendente', DONO_DADOS_KEY, 'orcaon_plano', 'orcaon_pro_ativo', 'orcaon_admin_visto'].indexOf(k) >= 0) return false;
+  if (['orcaon_aparelho_id', 'orcaon_boot_google', 'orcaon_instalar_fechado', 'orcaon_mic_aviso', 'orcaon_cad_fonte', 'orcaon_loja', 'orcaon_oferta_pro_pendente', DONO_DADOS_KEY, 'orcaon_plano', 'orcaon_pro_ativo', 'orcaon_admin_visto', 'orcaon_tema_natal'].indexOf(k) >= 0) return false;
   if (k.indexOf(COFRE_PREFIXO) === 0 || k.indexOf('orcaon_backup') === 0 || k.indexOf('orcaon_perfil_inicial_') === 0 || /compartilhados_total$/.test(k)) return false;
   return true;
 }
@@ -11547,11 +11553,12 @@ async function editarClienteCard(card){
     const lista=root.querySelector('.clientes-lista')||document.createElement('div');lista.className='clientes-lista';
     const busca=(perfilEl('clientes-busca')?.value||'').toLowerCase().trim();
     const visiveis=clientes.filter(c=>(c.nome+' '+(c.contato||'')).toLowerCase().includes(busca));
-    lista.innerHTML=visiveis.map(c=>`<div class="client-card" data-cliente-id="${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}" style="align-items:center"><div class="avatar">${escCliente(c.nome.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())}</div><div class="info"><strong>${escCliente(c.nome)}</strong>${c.contato?`<p>${escCliente(c.contato)}</p>`:''}${c.documento?`<p>${escCliente(c.documento)}</p>`:''}${c.endereco?`<p>${escCliente(c.endereco)}</p>`:''}</div><div class="cli-novo-acoes"><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','orc')">📄<span>Orçamento</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','rec')">🧾<span>Recibo</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','pre')">📐<span>Medição</span></button></div><button type="button" class="cli-historico-bt" onclick="verServicosCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">📋 Ver serviços deste cliente</button><div class="client-management-actions"><button type="button" class="btn-dark-sm" onclick="editarClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Editar</button><button type="button" class="btn-delete-small" onclick="excluirClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Excluir</button></div></div>`).join('')||'<p class="hint" style="text-align:center;padding:18px">Nenhum cliente encontrado.</p>';
+    lista.innerHTML=visiveis.map(c=>`<div class="client-card" data-cliente-id="${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}" style="align-items:center"><div class="avatar">${escCliente(c.nome.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())}</div><div class="info"><strong>${escCliente(c.nome)}</strong>${c.contato?`<p>${escCliente(c.contato)}</p>`:''}${c.documento?`<p>${escCliente(c.documento)}</p>`:''}${c.endereco?`<p>${escCliente(c.endereco)}</p>`:''}</div><div class="cli-novo-acoes"><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','orc')">📄<span>Orçamento</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','rec')">🧾<span>Recibo</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','pre')">📐<span>Medição</span></button><button type="button" onclick="novoDocParaCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}','arec')">💰<span>A receber</span></button></div>${typeof window.arecHtmlCliente==='function'?window.arecHtmlCliente(c):''}<button type="button" class="cli-historico-bt" onclick="verServicosCliente('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">📋 Ver serviços deste cliente</button><div class="client-management-actions"><button type="button" class="btn-dark-sm" onclick="editarClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Editar</button><button type="button" class="btn-delete-small" onclick="excluirClienteOrcaOn('${String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">Excluir</button></div></div>`).join('')||'<p class="hint" style="text-align:center;padding:18px">Nenhum cliente encontrado.</p>';
     root.querySelectorAll('.client-card').forEach(x=>{if(!lista.contains(x))x.remove();});
     root.appendChild(lista);
     const count=perfilEl('clientes-contagem');if(count)count.textContent=clientes.length+' cadastrado'+(clientes.length===1?'':'s');
   }
+  window.orcaRenderClientes=renderClientes;
   function escCliente(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   window.novoClienteOrcaOn=function(){
     let modal=document.getElementById('novo-cliente-modal');
@@ -11610,6 +11617,7 @@ async function editarClienteCard(card){
   function porValor(id,v){const el=document.getElementById(id);if(!el||v==null||v==='')return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
   window.novoDocParaCliente=function(id,tipo){
     const c=clientes.find(x=>String(x.id)===String(id));if(!c)return;
+    if(tipo==='arec'){if(typeof arecNovo==='function')arecNovo({cliente:c.nome||'',contato:c.contato||''});return;}
     if(tipo==='pre'){
       if(typeof novoPreOrcamento!=='function')return;
       const antes=typeof preAtual!=='undefined'&&preAtual?preAtual.id:null;
@@ -11624,6 +11632,8 @@ async function editarClienteCard(card){
     if(tipo==='orc')novoOrcamentoEscolhendoModelo();
     else abrirModelosRecibo();
   };
+  // "A receber" > Gerar recibo do que foi pago: abre o recibo já com os dados do cliente
+  window.orcaNovoReciboPara=function(c){cliPend={tipo:'rec',c,t:Date.now()};abrirModelosRecibo();};
   // Aba Clientes: tudo o que já foi feito para o cliente (orçamentos, recibos e medições)
   function mesmoCliente(c,nome,fone){
     const n=String(nome||'').trim().toLowerCase(),d=String(fone||'').replace(/\D/g,''),cd=String(c.contato||'').replace(/\D/g,'');
@@ -11766,6 +11776,8 @@ function aplicarAcessoAdmin(){
 }
 function atualizarSaudacao(){
   const el = document.getElementById('saudacao-hora'); if (!el) return;
+  const natal = typeof natalSaudacao === 'function' ? natalSaudacao() : '';
+  if (natal) { el.textContent = natal; return; }
   const h = new Date().getHours();
   el.textContent = h >= 5 && h < 12 ? 'Bom dia' : (h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite');
 }
@@ -12221,7 +12233,10 @@ function salvarReciboNaBiblioteca(silencioso=false){
   try{ if(typeof window.orcaUpsertCliente==='function') window.orcaUpsertCliente(dados.cliente,(dados.campos&&dados.campos['rec-contato'])||'',(dados.campos&&dados.campos['rec-cpf-cliente'])||''); }catch(e){}
   reciboEmEdicaoId=dados.id;
   renderRecibosSalvos();
-  if(!silencioso) alert('Recibo salvo com sucesso! Ele ficará disponível na aba Recibos neste aparelho.');
+  if(!silencioso){
+    const fimRec=function(){ orcaonConfirmar('Recibo salvo! Ele fica na aba Recibos deste aparelho.','Enviar PDF pelo WhatsApp','Fechar').then(function(ok){ if(ok) compartilharReciboPDF('pdf'); }); };
+    if(typeof window.orcaAnimarImpressao==='function') window.orcaAnimarImpressao('recibo',{numero:dados.numero,cliente:dados.cliente,valor:dados.valor,data:dados.data,referente:(dados.campos||{})['rec-referente']||''},fimRec); else fimRec();
+  }
   return true;
 }
 function renderRecibosSalvos(){
@@ -12461,7 +12476,7 @@ document.addEventListener('DOMContentLoaded',()=>{renderRecibosSalvos();atualiza
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && k.indexOf('orcaon_') === 0 && /orcamentos|recibos|clientes|compartilhados|numero/.test(k)) apagar.push(k);
+        if (k && k.indexOf('orcaon_') === 0 && /orcamentos|recibos|clientes|compartilhados|numero|receber/.test(k)) apagar.push(k);
       }
     } catch (e) {}
     ['orcaon_orcamentos', 'orcaon_recibos_salvos', 'orcaon_clientes_v2', 'orcaon_clientes_editados',
@@ -12756,5 +12771,633 @@ body.light .mic-btn.mic-on{background:#EF4444;color:#fff}
 .btn-budget-act.conv{background:rgba(43,214,123,.14);color:#2BD67B;border:1px solid rgba(43,214,123,.45);font-weight:700}
 .recibo-salvo-actions .rec-conv{background:rgba(43,214,123,.14);color:#2BD67B;border:1px solid rgba(43,214,123,.45)}
 </style>
+<style>
+/* ===== MENU DE BAIXO COM BOLINHA ===== */
+.bottom-nav.bolinha{background:transparent!important;border-top:0!important;height:66px;padding:0 12px;align-items:stretch;overflow:visible;justify-content:space-between}
+body.light .bottom-nav.bolinha{background:transparent!important}
+.bottom-nav.bolinha .nav-forma{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 -4px 12px rgba(0,0,0,.35))}
+.nav-forma path{fill:var(--nav-bg,#0f2234)}
+body.light .nav-forma path{fill:#0B1C2C}
+.bottom-nav.bolinha .nav-item{flex:1;min-width:0;justify-content:center;padding:6px 2px 8px;transition:color .3s}
+.bottom-nav.bolinha .nav-item i{transition:opacity .2s,transform .3s}
+.bottom-nav.bolinha .nav-item.active i{opacity:0;transform:translateY(-12px)}
+.bottom-nav.bolinha .nav-item.active{justify-content:flex-end;font-weight:700}
+.nav-bola{position:absolute;left:0;top:-24px;width:56px;height:56px;border-radius:50%;background:var(--accent,#F4C430);color:#0B1C2C;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 16px rgba(244,196,48,.4);transition:transform .45s cubic-bezier(.34,1.45,.55,1);pointer-events:none;z-index:2;will-change:transform}
+.nav-bola.sem-anim{transition:none}
+@media (prefers-reduced-motion:reduce){.nav-bola{transition:none}.bottom-nav.bolinha .nav-item i{transition:none}}
+.action-buttons.action-dock{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#page-home .content{padding-bottom:215px}
+#page-clientes .cli-novo-acoes{grid-template-columns:repeat(4,1fr);gap:6px}
+#page-clientes .cli-novo-acoes button span{font-size:11.5px}
+
+/* ===== BOTÃO "A RECEBER" NO TOPO DA HOME ===== */
+.btn-arec{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--accent,#F4C430);color:#0B1C2C;border:0;border-radius:16px;padding:10px 14px 9px;font-family:inherit;font-weight:800;cursor:pointer;text-align:left;min-width:150px}
+.btn-arec:active{transform:scale(.97)}
+.btn-arec-tit{display:flex;align-items:center;gap:6px;font-size:15px}
+.btn-arec-tit svg{width:18px;height:18px;flex:none}
+.btn-arec-val{font-size:12.5px;font-weight:700;opacity:.8}
+.btn-arec-badge{position:absolute;top:-10px;right:-6px;background:#ff5c5c;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;border:2px solid var(--bg-primary,#0B1C2C);animation:arecPulsa 1.4s ease-in-out infinite;white-space:nowrap}
+.btn-arec-badge[hidden]{display:none}
+@keyframes arecPulsa{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.btn-arec-badge{animation:none}}
+
+/* ===== CARTÃO "A RECEBER" NA HOME ===== */
+.arec-card{background:linear-gradient(135deg,#183552,#112538);border:1px solid rgba(244,196,48,.35);border-radius:20px;padding:16px;margin:4px 0 18px;position:relative;overflow:hidden;color:#fff}
+.arec-card::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(rgba(244,196,48,.18),transparent 70%);pointer-events:none}
+.arec-topo{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:inherit;font-family:inherit;width:100%;padding:0;text-align:left}
+.arec-ic{width:40px;height:40px;border-radius:12px;background:rgba(244,196,48,.15);display:flex;align-items:center;justify-content:center;flex:none}
+.arec-ic svg{width:22px;height:22px}
+.arec-topo .arec-tx{flex:1;min-width:0}
+.arec-topo b{font-size:15px;display:block}
+.arec-mut{color:#8ea3b8;font-size:12px}
+.arec-chev{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;transition:transform .3s;flex:none}
+.arec-card.aberto .arec-chev{transform:rotate(180deg)}
+.arec-big{font-size:27px;font-weight:800;color:#F4C430;margin:12px 0 2px}
+.arec-bar{height:7px;border-radius:4px;background:#1f3850;margin:10px 0 6px;overflow:hidden}
+.arec-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2BD67B,#7be8ad)}
+.arec-alerta{display:flex;align-items:center;gap:8px;background:rgba(255,107,107,.13);border-radius:12px;padding:9px 11px;margin-top:10px;font-size:13px;cursor:pointer;border:0;color:inherit;font-family:inherit;width:100%;text-align:left}
+.arec-alerta.yel{background:rgba(244,196,48,.12)}
+.arec-dot{width:8px;height:8px;border-radius:50%;flex:none;background:#ff6b6b;box-shadow:0 0 0 4px rgba(255,107,107,.25);animation:arecPisca 1.6s ease-in-out infinite}
+.arec-alerta.yel .arec-dot{background:#F4C430;box-shadow:0 0 0 4px rgba(244,196,48,.22)}
+@keyframes arecPisca{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.arec-dot{animation:none}}
+.arec-lista{display:none}
+.arec-card.aberto .arec-lista{display:block}
+.arec-card.aberto .arec-resumo{display:none}
+.arec-it{background:#0f2234;border-radius:16px;padding:12px;margin-top:10px}
+.arec-it-top{display:flex;align-items:center;gap:10px;cursor:pointer}
+.arec-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;color:#0B1C2C;background:#2BD67B}
+.arec-av.t-red{background:#ff8a8a}.arec-av.t-yel{background:#F4C430}
+.arec-it b{font-size:14px}
+.arec-it .arec-tx{flex:1;min-width:0}
+.arec-it .arec-tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arec-tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;background:rgba(43,214,123,.15);color:#2BD67B}
+.arec-tag.t-red{background:rgba(255,107,107,.16);color:#ff8a8a}
+.arec-tag.t-yel{background:rgba(244,196,48,.16);color:#F4C430}
+.arec-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8ea3b8}
+.arec-row b{color:#fff;font-size:12px}
+.arec-acts{display:flex;gap:8px;margin-top:10px}
+.arec-bt{flex:1;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:12.5px;text-align:center;font-family:inherit;cursor:pointer}
+.arec-bt.by{background:#F4C430;color:#0B1C2C}.arec-bt.bg{background:#1c3a2b;color:#2BD67B}.arec-bt.bo{background:#1a3048;color:#cfe0f0}.arec-bt.bx{background:transparent;color:#ff8a8a;border:1px solid rgba(255,107,107,.4)}
+.arec-novo{display:block;margin:14px auto 0;border:0;border-radius:999px;background:#F4C430;color:#0B1C2C;font-weight:800;font-size:13px;padding:11px 22px;font-family:inherit;cursor:pointer}
+.arec-vazio{display:flex;align-items:center;gap:12px}
+.arec-vazio p{margin:2px 0 0;color:#8ea3b8;font-size:12.5px;line-height:1.4}
+
+/* ===== JANELAS DO "A RECEBER" ===== */
+.arec-modal{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.arec-folha{width:min(460px,100%);max-height:92vh;overflow-y:auto;background:#0f2234;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px}
+.arec-folha h2{margin:0 0 14px;font-size:19px;color:#F4C430}
+.arec-f{margin-bottom:12px}
+.arec-f label{display:block;font-size:12px;color:#8ea3b8;font-weight:700;margin-bottom:6px;letter-spacing:.3px}
+.arec-f input,.arec-f select{width:100%;background:#132a40;border:1px solid #23405c;border-radius:12px;padding:12px;font-size:15px;color:#fff;font-family:inherit;box-sizing:border-box}
+.arec-chips{display:flex;gap:6px;flex-wrap:wrap}
+.arec-chip{flex:1;min-width:52px;text-align:center;border-radius:999px;padding:9px 4px;font-size:12.5px;font-weight:800;background:#132a40;color:#8ea3b8;border:1px solid #23405c;font-family:inherit;cursor:pointer}
+.arec-chip.on{background:#F4C430;color:#0B1C2C;border-color:#F4C430}
+.arec-seg{display:flex;background:#132a40;border-radius:14px;padding:4px}
+.arec-seg button{flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-size:12.5px;font-weight:800;color:#8ea3b8;background:none;border:0;font-family:inherit;cursor:pointer}
+.arec-seg button.on{background:#1f3c58;color:#fff}
+.arec-plano{background:#0b1b2a;border-radius:14px;padding:4px 12px}
+.arec-pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b3249;font-size:13px}
+.arec-pl:last-child{border:0}
+.arec-pl span{flex:1}
+.arec-n{width:24px;height:24px;border-radius:50%;background:#1f3850;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#8ea3b8;flex:none}
+.arec-n.ok{background:#2BD67B;color:#0B1C2C}
+.arec-check{display:flex;align-items:center;gap:8px;font-size:13px;color:#cfe0f0;margin-top:8px}
+.arec-check input{width:18px;height:18px}
+.arec-rodape{display:flex;gap:8px;margin-top:14px}
+.arec-tl{position:relative;padding-left:28px;margin-top:10px}
+.arec-tl::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:2px;background:#23405c}
+.arec-st{position:relative;padding:8px 0 10px}
+.arec-pt{position:absolute;left:-28px;top:9px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;background:#1f3850;color:#8ea3b8}
+.arec-pt.ok{background:#2BD67B;color:#0B1C2C}
+.arec-pt.now{background:#F4C430;color:#0B1C2C;box-shadow:0 0 0 5px rgba(244,196,48,.22)}
+.arec-l1{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.arec-l2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#8ea3b8;margin-top:2px}
+.arec-l2 .t-red{color:#ff8a8a}
+.arec-mini{border:0;background:#1c3a2b;color:#2BD67B;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.arec-mini.des{background:transparent;color:#8ea3b8;text-decoration:underline;padding:4px 0}
+.arec-toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);width:min(400px,calc(100% - 24px));background:#fff;color:#0B1C2C;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 34px rgba(0,0,0,.45);z-index:100002;cursor:pointer;transition:transform .45s cubic-bezier(.34,1.3,.55,1)}
+.arec-toast.on{transform:translate(-50%,0)}
+.arec-toast b{font-size:13.5px;display:block}
+.arec-toast span{font-size:12px;color:#5b6673}
+.arec-toast .arec-ic{background:#fff4cf}
+/* Clientes */
+.cli-arec-bt{display:block;width:100%;margin-top:8px;border:1px solid rgba(244,196,48,.4);background:rgba(244,196,48,.1);color:var(--text-primary,#fff);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;text-align:left;font-family:inherit;cursor:pointer}
+.cli-arec-bt.t-red{border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.1)}
+body.light .arec-card,body.light .arec-folha{color:#fff}
+
+/* ===== ANIMAÇÃO DE IMPRESSÃO ===== */
+.imp-veu{position:fixed;inset:0;z-index:100001;background:rgba(5,14,24,.93);display:flex;flex-direction:column;align-items:center;padding-top:9vh;opacity:0;transition:opacity .3s;cursor:pointer}
+.imp-veu.on{opacity:1}
+.imp-veu.sai{opacity:0}
+.imp-impressora{position:relative;width:300px;height:52px;border-radius:16px;background:linear-gradient(#24384d,#162a3d);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);z-index:3;animation:impCai .45s cubic-bezier(.2,1.4,.4,1) both}
+.imp-impressora::after{content:"";position:absolute;left:28px;right:28px;bottom:11px;height:5px;border-radius:3px;background:#05101b}
+.imp-led{position:absolute;right:16px;top:11px;width:8px;height:8px;border-radius:50%;background:#2BD67B;box-shadow:0 0 8px #2BD67B;animation:impLed .5s steps(2) 5}
+.imp-fenda{position:relative;width:262px;height:min(56vh,430px);margin-top:-10px;overflow:hidden;z-index:2}
+.imp-papel{position:absolute;left:8px;right:8px;top:0;background:#fbfaf6;color:#1b2430;border-radius:0 0 4px 4px;box-shadow:0 8px 20px rgba(0,0,0,.35);padding:12px 14px 22px;font-family:"Courier New",ui-monospace,monospace;font-size:11px;transform:translateY(-100%);animation:impSai 2.2s cubic-bezier(.35,.1,.3,1) .5s forwards}
+.imp-papel::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5px,#fbfaf6 0) 0 0/10px 8px,linear-gradient(45deg,transparent 5px,#fbfaf6 0) 0 0/10px 8px}
+.imp-rasga{animation:impRasga .45s ease-in 2.85s forwards}
+.imp-faixa{background:#0B1C2C;border-radius:6px;padding:10px 6px;text-align:center;font-family:system-ui,sans-serif;font-weight:800;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-faixa small{display:block;font-size:8.5px;letter-spacing:2px;color:#F4C430;margin-top:3px}
+.imp-c{text-align:center;font-weight:700;font-size:13px;margin-top:8px}
+.imp-pts{letter-spacing:4px;color:#b4bac1;text-align:center;margin:6px 0}
+.imp-l{display:flex;justify-content:space-between;gap:6px;line-height:1.7}
+.imp-l span:first-child{color:#5b6673}
+.imp-l span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-l span:last-child{flex:none;max-width:62%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-hr{border-top:1px dashed #b4bac1;margin:6px 0}
+.imp-tot{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-top:3px}
+.imp-pilula{min-width:210px;text-align:center;white-space:nowrap;margin-top:18px;border-radius:999px;padding:10px 22px;font-weight:800;font-size:13px;background:#3a3320;color:#F4C430;position:relative;overflow:hidden;font-family:system-ui,sans-serif}
+.imp-pilula::before{content:"";position:absolute;inset:0;background:rgba(244,196,48,.28);transform-origin:left;transform:scaleX(0);animation:impBarra 2.2s linear .5s forwards}
+.imp-pilula .t1{position:relative;animation:impSome 0s 2.75s forwards}
+.imp-pilula .t2{position:absolute;left:0;right:0;text-align:center;opacity:0;animation:impAparece 0s 2.75s forwards}
+.imp-pular{margin-top:10px;color:#8ea3b8;font-size:12px;font-family:system-ui,sans-serif}
+@keyframes impCai{from{opacity:0;transform:translateY(-14px)}}
+@keyframes impLed{50%{opacity:.2}}
+@keyframes impSai{0%{transform:translateY(-100%)}15%{transform:translateY(-86%)}20%{transform:translateY(-84%)}45%{transform:translateY(-52%)}50%{transform:translateY(-50%)}80%{transform:translateY(-14%)}100%{transform:translateY(0)}}
+@keyframes impRasga{to{transform:translateY(24px) rotate(-2.5deg)}}
+@keyframes impBarra{to{transform:scaleX(1)}}
+@keyframes impSome{to{opacity:0}}
+@keyframes impAparece{to{opacity:1}}
+
+/* ===== TEMA DE NATAL (1º/12 a 6/01, só no modo escuro) ===== */
+.natal-luzes,.natal-neve,.natal-recado{display:none}
+body.natal:not(.light) #screen-main .app-header{padding-top:38px}
+body.natal:not(.light) .natal-luzes{display:block;position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;z-index:2;overflow:hidden}
+.natal-luzes svg{width:100%;height:40px;display:block}
+.natal-lamp{animation:natalPisca 1.6s ease-in-out infinite}
+.natal-lamp.d1{animation-delay:-.55s}.natal-lamp.d2{animation-delay:-1.1s}
+@keyframes natalPisca{0%,100%{opacity:1}50%{opacity:.25}}
+body.natal:not(.light) .natal-neve{display:block;position:fixed;left:50%;top:0;width:100%;max-width:430px;height:100vh;transform:translateX(-50%);pointer-events:none;z-index:95;overflow:hidden}
+.natal-floco{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:natalCai linear infinite}
+@keyframes natalCai{to{transform:translate(18px,105vh)}}
+body.natal:not(.light) .natal-recado{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;margin:0 0 18px;background:linear-gradient(135deg,#7a0e15,#b3141c);color:#fff}
+.natal-recado .natal-arv{font-size:28px;line-height:1}
+.natal-recado b{display:block;font-size:14px}
+.natal-recado span{font-size:12px;color:#ffd6d6}
+body.natal:not(.light) #screen-main .app-header h1,
+body.natal:not(.light) .greeting h2,
+body.natal:not(.light) .resumo-mes span,
+body.natal:not(.light) .section-header h3,
+body.natal:not(.light) .clientes-header h2{color:#CDEBFF!important}
+body.natal:not(.light) .resumo-mes .mes-barra{background:#2BD67B}
+body.natal:not(.light) .btn-arec{background:repeating-linear-gradient(-45deg,#fff 0 9px,#e0262f 9px 17px);color:#b3141c;box-shadow:0 6px 16px rgba(224,38,47,.3)}
+body.natal:not(.light) .btn-arec .btn-arec-tit,body.natal:not(.light) .btn-arec .btn-arec-val{background:#fff;border-radius:999px;padding:1px 8px;opacity:1}
+body.natal:not(.light) .btn-medir-sm{border-color:#2BD67B}
+body.natal:not(.light) .nav-bola{background:radial-gradient(circle at 32% 28%,#ff9a9a 0,#e0262f 28%,#a3121a 70%,#6d0a10 100%);color:#fff;box-shadow:0 8px 18px rgba(200,20,30,.45),inset -4px -6px 10px rgba(0,0,0,.25)}
+body.natal:not(.light) .nav-bola::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:10px;margin-left:-8px;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#9c7a22,#f6d77a,#b88d2a)}
+body.natal:not(.light) .nav-bola::after{content:"";position:absolute;top:-17px;left:50%;width:10px;height:10px;margin-left:-5px;border:2px solid #d9b44a;border-radius:50%;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.natal-lamp,.natal-floco{animation:none}.natal-floco{top:auto}}
+</style>
+<script>
+// ===================== MENU DE BAIXO COM BOLINHA =====================
+(function(){
+  const nav = document.querySelector('#screen-main .bottom-nav'); if (!nav) return;
+  nav.classList.add('bolinha');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'nav-forma'); svg.setAttribute('aria-hidden', 'true');
+  const caminho = document.createElementNS(NS, 'path'); svg.appendChild(caminho); nav.insertBefore(svg, nav.firstChild);
+  const bola = document.createElement('span'); bola.className = 'nav-bola'; bola.setAttribute('aria-hidden', 'true'); nav.appendChild(bola);
+  let atual = null, anim = 0;
+  function forma(cx, w, h){
+    const r = 24, R = 32, n = 31, a = Math.max(r, cx - n - 12), z = Math.min(w - r, cx + n + 12);
+    return 'M' + r + ',0 L' + a + ',0 C' + Math.max(a, cx - n + 2) + ',0 ' + (cx - n + 6) + ',' + R + ' ' + cx + ',' + R +
+      ' C' + (cx + n - 6) + ',' + R + ' ' + Math.min(z, cx + n - 2) + ',0 ' + z + ',0 L' + (w - r) + ',0 Q' + w + ',0 ' + w + ',' + r +
+      ' L' + w + ',' + h + ' L0,' + h + ' L0,' + r + ' Q0,0 ' + r + ',0Z';
+  }
+  function desenhar(cx){ const w = nav.clientWidth, h = nav.clientHeight; if (!w) return; svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); caminho.setAttribute('d', forma(cx, w, h)); }
+  function atualizar(semAnim){
+    const item = nav.querySelector('.nav-item.active') || nav.querySelector('.nav-item'); if (!item || !nav.clientWidth) return;
+    const cx = item.offsetLeft + item.offsetWidth / 2;
+    const ic = item.querySelector('i'); bola.innerHTML = ic ? '<i class="' + ic.className + '"></i>' : '';
+    const reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    semAnim = semAnim || atual === null || reduzir;
+    bola.classList.toggle('sem-anim', !!semAnim);
+    bola.style.transform = 'translateX(' + (cx - 28) + 'px)';
+    cancelAnimationFrame(anim);
+    if (semAnim) { atual = cx; desenhar(cx); return; }
+    const de = atual, t0 = performance.now();
+    const passo = t => { let k = Math.min(1, (t - t0) / 450); k = 1 - Math.pow(1 - k, 3); atual = de + (cx - de) * k; desenhar(atual); if (k < 1) anim = requestAnimationFrame(passo); };
+    anim = requestAnimationFrame(passo);
+  }
+  window.orcaAtualizarMenu = atualizar;
+  const sp = window.switchPage;
+  if (typeof sp === 'function') window.switchPage = function(){ const r = sp.apply(this, arguments); atualizar(false); return r; };
+  const ss = window.showScreen;
+  if (typeof ss === 'function') window.showScreen = function(id){ const r = ss.apply(this, arguments); if (id === 'screen-main') setTimeout(function(){ atualizar(true); }, 0); return r; };
+  window.addEventListener('resize', function(){ atualizar(true); });
+  if (window.ResizeObserver) new ResizeObserver(function(){ atualizar(true); }).observe(nav);
+  atualizar(true);
+})();
+
+// ===================== TEMA DE NATAL =====================
+const NATAL_KEY = 'orcaon_tema_natal';
+function natalTemporada(d){ d = d || new Date(); const m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
+function natalLigado(){ if (!natalTemporada()) return false; try { return localStorage.getItem(NATAL_KEY) !== 'off'; } catch (e) { return true; } }
+function natalSaudacao(){
+  if (!natalLigado()) return '';
+  const d = new Date(), m = d.getMonth(), dia = d.getDate();
+  if (m === 11 && dia <= 25) return 'Feliz Natal';
+  if (m === 11) return 'Boas festas';
+  return 'Feliz Ano Novo';
+}
+function natalMontar(){
+  if (document.getElementById('natal-neve')) return;
+  const cores = ['#ff4d4d', '#F4C430', '#2BD67B', '#5fb8ff', '#ff8ad8'];
+  let lamp = '<path d="M0,6 Q48,24 97,8 T195,8 T292,8 T390,6" fill="none" stroke="#2a3a2a" stroke-width="2"/>';
+  for (let i = 0; i < 14; i++) {
+    const x = 12 + i * 28.2, y = 6 + 10 * Math.abs(Math.sin((x / 97.5) * Math.PI)), c = cores[i % 5];
+    lamp += '<g class="natal-lamp d' + (i % 3) + '"><rect x="' + (x - 3) + '" y="' + y + '" width="6" height="5" rx="1" fill="#3b4a3b"/><ellipse cx="' + x + '" cy="' + (y + 12) + '" rx="5" ry="8" fill="' + c + '"/><ellipse cx="' + x + '" cy="' + (y + 12) + '" rx="11" ry="13" fill="' + c + '" opacity=".22"/><ellipse cx="' + (x - 1.5) + '" cy="' + (y + 9) + '" rx="1.5" ry="2.5" fill="#fff" opacity=".7"/></g>';
+  }
+  document.querySelectorAll('#screen-main .app-header').forEach(function(h){
+    const d = document.createElement('div'); d.className = 'natal-luzes'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg viewBox="0 0 390 40" preserveAspectRatio="xMidYMin slice">' + lamp + '</svg>';
+    h.insertBefore(d, h.firstChild);
+  });
+  const neve = document.createElement('div'); neve.className = 'natal-neve'; neve.id = 'natal-neve'; neve.setAttribute('aria-hidden', 'true');
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement('span'); f.className = 'natal-floco'; const t = 1.5 + rnd() * 3;
+    f.style.cssText = 'left:' + (rnd() * 100) + '%;width:' + t + 'px;height:' + t + 'px;opacity:' + (.2 + rnd() * .45) + ';animation-duration:' + (9 + rnd() * 9) + 's;animation-delay:-' + (rnd() * 18) + 's';
+    neve.appendChild(f);
+  }
+  const main = document.getElementById('screen-main'); if (main) main.appendChild(neve);
+  const greet = document.querySelector('#page-home .greeting');
+  if (greet) {
+    const r = document.createElement('div'); r.className = 'natal-recado'; r.id = 'natal-recado';
+    const d = new Date(), ano = d.getMonth() === 0 ? d.getFullYear() : d.getFullYear() + 1;
+    r.innerHTML = '<span class="natal-arv" aria-hidden="true">🎄</span><div><b>Boas festas do OrçaOn!</b><span>Que ' + ano + ' venha com muito serviço.</span></div>';
+    greet.parentNode.insertBefore(r, greet.nextSibling);
+  }
+}
+function aplicarTemaNatal(){
+  const on = natalLigado();
+  if (on) natalMontar();
+  document.body.classList.toggle('natal', on);
+  const item = document.getElementById('item-tema-natal');
+  if (item) item.style.display = natalTemporada() ? '' : 'none';
+  const txt = document.getElementById('tema-natal-txt');
+  if (txt) txt.textContent = 'Tema de Natal: ' + (on ? 'ligado' : 'desligado');
+  if (typeof atualizarSaudacao === 'function') atualizarSaudacao();
+}
+function alternarTemaNatal(){
+  try { localStorage.setItem(NATAL_KEY, natalLigado() ? 'off' : 'on'); } catch (e) {}
+  aplicarTemaNatal();
+}
+try { aplicarTemaNatal(); } catch (e) {}
+
+// ===================== A RECEBER (entrada e parcelas) =====================
+const AREC_KEY = 'orcaon_receber';
+let arecAberto = false;
+const AREC_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/></svg>';
+function arecLer(){ try { const a = JSON.parse(localStorage.getItem(AREC_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.parcelas)) : []; } catch (e) { return []; } }
+function arecGravar(l){ try { localStorage.setItem(AREC_KEY, JSON.stringify(l)); } catch (e) {} }
+const arecCent = v => Math.round((Number(v) || 0) * 100) / 100;
+function arecPago(x){ return arecCent(x.parcelas.filter(p => p.pagoEm).reduce((s, p) => s + (Number(p.valor) || 0), 0)); }
+function arecFalta(x){ return arecCent(x.parcelas.filter(p => !p.pagoEm).reduce((s, p) => s + (Number(p.valor) || 0), 0)); }
+function arecProxima(x){ return x.parcelas.filter(p => !p.pagoEm).sort((a, b) => String(a.venc).localeCompare(String(b.venc)))[0] || null; }
+function arecAtivos(){ return arecLer().filter(x => arecFalta(x) > 0.004); }
+function arecDias(iso){
+  const p = String(iso || '').split('-'); if (p.length !== 3) return 999;
+  const alvo = new Date(+p[0], +p[1] - 1, +p[2]), h = new Date(); h.setHours(0, 0, 0, 0);
+  return Math.round((alvo - h) / 86400000);
+}
+function arecTag(p){
+  if (!p) return { cls: '', txt: 'Pago ✓' };
+  const d = arecDias(p.venc);
+  if (d < 0) return { cls: 't-red', txt: 'Atrasado ' + (-d) + (d === -1 ? ' dia' : ' dias') };
+  if (d === 0) return { cls: 't-red', txt: 'Hoje' };
+  if (d === 1) return { cls: 't-red', txt: 'Amanhã' };
+  if (d <= 7) return { cls: 't-yel', txt: 'em ' + d + ' dias' };
+  return { cls: '', txt: fmtData(p.venc).slice(0, 5) };
+}
+function arecQuando(p){
+  const d = arecDias(p.venc);
+  if (d < 0) return 'venceu em ' + fmtData(p.venc);
+  if (d === 0) return 'vence hoje';
+  if (d === 1) return 'vence amanhã, ' + fmtData(p.venc).slice(0, 5);
+  return 'vence ' + fmtData(p.venc);
+}
+function arecIniciais(n){ return esc(String(n || '?').trim().split(/\s+/).slice(0, 1).map(x => x[0] || '').join('').toUpperCase() || '?'); }
+function arecAddDias(iso, n){ const p = iso.split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2] + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function arecAddMeses(iso, n){
+  const p = iso.split('-'); const y = +p[0], m = +p[1] - 1 + n, dia = +p[2];
+  const ult = new Date(y, m + 1, 0).getDate(); const d = new Date(y, m, Math.min(dia, ult));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function arecFormato(x){
+  const n = x.parcelas.filter(p => p.tipo === 'parcela').length;
+  if (x.modo === 'mes') return n + 'x por mês';
+  return 'paga no fim';
+}
+// Ordena: quem paga primeiro aparece em cima
+function arecOrdenados(){ return arecAtivos().sort((a, b) => String((arecProxima(a) || {}).venc).localeCompare(String((arecProxima(b) || {}).venc))); }
+
+function arecRenderBotao(){
+  const ativos = arecOrdenados(), val = document.getElementById('btn-arec-val'), bd = document.getElementById('btn-arec-badge');
+  if (!val || !bd) return;
+  const falta = ativos.reduce((s, x) => s + arecFalta(x), 0);
+  val.textContent = ativos.length ? fmtBRL(falta) : 'Cadastrar';
+  const urg = ativos.map(arecProxima).filter(p => p && arecDias(p.venc) <= 1);
+  if (!urg.length) { bd.hidden = true; return; }
+  const menor = Math.min.apply(null, urg.map(p => arecDias(p.venc)));
+  bd.textContent = urg.length + ' ' + (menor < 0 ? (urg.length > 1 ? 'atrasados' : 'atrasado') : menor === 0 ? 'hoje' : 'amanhã');
+  bd.hidden = false;
+}
+function arecRender(){
+  arecRenderBotao();
+  const host = document.getElementById('arec-home'); if (!host) return;
+  const ativos = arecOrdenados();
+  if (!ativos.length) {
+    host.innerHTML = '<div class="arec-card"><div class="arec-vazio"><div class="arec-ic" style="color:#F4C430">' + AREC_ICO + '</div><div style="flex:1"><b style="font-size:15px">A receber</b><p>Anote a entrada e as parcelas dos seus clientes. O app avisa quando o dia de pagamento estiver chegando.</p></div></div><button type="button" class="arec-novo" onclick="arecNovo()">+ Novo a receber</button></div>';
+    return;
+  }
+  const falta = ativos.reduce((s, x) => s + arecFalta(x), 0), pago = ativos.reduce((s, x) => s + arecPago(x), 0), total = falta + pago;
+  const prim = ativos[0], pp = arecProxima(prim), tg = arecTag(pp), dPrim = arecDias(pp.venc);
+  let alerta = '';
+  if (dPrim <= 7) {
+    const quando = dPrim < 0 ? 'está com pagamento atrasado' : dPrim === 0 ? 'paga <b>hoje</b>' : dPrim === 1 ? 'paga <b>amanhã</b>' : 'paga em <b>' + dPrim + ' dias</b>';
+    alerta = '<button type="button" class="arec-alerta' + (dPrim > 1 ? ' yel' : '') + '" onclick="arecDetalhe(\'' + esc(prim.id) + '\')"><span class="arec-dot"></span><span><b>' + esc(prim.cliente) + '</b> ' + quando + ' · ' + fmtBRL(pp.valor) + '</span></button>';
+  }
+  const itens = ativos.map(function(x){
+    const p = arecProxima(x), t = arecTag(p), pg = arecPago(x), tot = pg + arecFalta(x);
+    const id = esc(x.id);
+    return '<div class="arec-it"><div class="arec-it-top" onclick="arecDetalhe(\'' + id + '\')"><div class="arec-av ' + t.cls + '">' + arecIniciais(x.cliente) + '</div><div class="arec-tx"><b>' + esc(x.cliente) + '</b><div class="arec-mut">' + esc(x.titulo || 'Serviço') + ' · ' + arecFormato(x) + '</div></div><span class="arec-tag ' + t.cls + '">' + t.txt + '</span></div>' +
+      '<div class="arec-bar"><i style="width:' + (tot ? Math.round(pg / tot * 100) : 0) + '%"></i></div>' +
+      '<div class="arec-row"><span>Pago <b>' + fmtBRL(pg) + '</b></span><span>falta ' + fmtBRL(arecFalta(x)) + '</span></div>' +
+      '<div class="arec-acts"><button type="button" class="arec-bt bg" onclick="arecLembrar(\'' + id + '\')">Lembrar cliente</button><button type="button" class="arec-bt by" onclick="arecRecebi(\'' + id + '\')">Recebi ✓</button></div></div>';
+  }).join('');
+  host.innerHTML = '<div class="arec-card' + (arecAberto ? ' aberto' : '') + '" id="arec-card">' +
+    '<button type="button" class="arec-topo" onclick="arecAlternar()" aria-expanded="' + arecAberto + '"><div class="arec-ic" style="color:#F4C430">' + AREC_ICO + '</div><div class="arec-tx"><b>A receber</b><span class="arec-mut">' + ativos.length + (ativos.length === 1 ? ' cliente' : ' clientes') + ' · ' + (arecAberto ? fmtBRL(falta) : 'toque para ver') + '</span></div><span class="arec-chev" aria-hidden="true">⌄</span></button>' +
+    '<div class="arec-resumo"><div class="arec-big">' + fmtBRL(falta) + '</div><div class="arec-mut">já recebido ' + fmtBRL(pago) + ' de ' + fmtBRL(total) + '</div><div class="arec-bar" style="margin-top:10px"><i style="width:' + (total ? Math.round(pago / total * 100) : 0) + '%"></i></div>' + alerta + '</div>' +
+    '<div class="arec-lista">' + itens + '<button type="button" class="arec-novo" onclick="arecNovo()">+ Novo a receber</button></div></div>';
+}
+function arecAlternar(){ arecAberto = !arecAberto; arecRender(); }
+function abrirAReceber(){
+  if (!arecAtivos().length) { arecNovo(); return; }
+  arecAberto = true; arecRender();
+  const c = document.getElementById('arec-card'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function arecAtualizarTudo(){ arecRender(); if (typeof window.orcaRenderClientes === 'function') window.orcaRenderClientes(); }
+
+function arecMarcarOrcamento(x){
+  if (!x || x.orcId == null || typeof orcamentos === 'undefined') return;
+  const o = orcamentos.find(o => String(o.id) === String(x.orcId)); if (!o) return;
+  const novo = arecFalta(x) <= 0.004 ? 'Total recebido' : 'A receber';
+  if (statusOrc(o) !== novo) { o.status = novo; gravarOrcamentos(); if (typeof renderOrcamentos === 'function') renderOrcamentos(); }
+}
+async function arecRecebi(id, parcelaId){
+  const l = arecLer(), x = l.find(v => String(v.id) === String(id)); if (!x) return;
+  const p = parcelaId ? x.parcelas.find(q => String(q.id) === String(parcelaId)) : arecProxima(x); if (!p || p.pagoEm) return;
+  const ok = await orcaonConfirmar('Confirmar que você recebeu ' + fmtBRL(p.valor) + ' de ' + x.cliente + ' (' + p.rot + ')?', 'Recebi', 'Cancelar');
+  if (!ok) return;
+  p.pagoEm = hojeISO(); arecGravar(l); arecMarcarOrcamento(x); arecAtualizarTudo();
+  const det = document.getElementById('arec-detalhe'); if (det) arecDetalhe(id);
+  if (arecFalta(x) <= 0.004) orcaonAvisar('Tudo recebido de ' + x.cliente + '! 🎉');
+}
+async function arecDesfazer(id, parcelaId){
+  const l = arecLer(), x = l.find(v => String(v.id) === String(id)); if (!x) return;
+  const p = x.parcelas.find(q => String(q.id) === String(parcelaId)); if (!p || !p.pagoEm) return;
+  if (!await orcaonConfirmar('Marcar ' + p.rot + ' como NÃO recebido?', 'Desmarcar', 'Cancelar')) return;
+  p.pagoEm = ''; arecGravar(l); arecMarcarOrcamento(x); arecAtualizarTudo(); arecDetalhe(id);
+}
+function arecLembrar(id){
+  const x = arecLer().find(v => String(v.id) === String(id)); if (!x) return;
+  const p = arecProxima(x); if (!p) return;
+  const nome = String(x.cliente || '').trim().split(/\s+/)[0] || '';
+  const venc = arecDias(p.venc) < 0 ? 'que venceu em ' + fmtData(p.venc) : 'com vencimento em ' + fmtData(p.venc);
+  const msg = 'Olá' + (nome ? ', ' + nome : '') + '! Tudo bem? Passando para lembrar do pagamento de ' + p.rot.toLowerCase() + ' do serviço "' + (x.titulo || 'combinado') + '", no valor de ' + fmtBRL(p.valor) + ', ' + venc + '. Qualquer dúvida, estou à disposição. Obrigado!';
+  let dig = String(x.contato || '').replace(/\D/g, '');
+  if (dig.length === 10 || dig.length === 11) dig = '55' + dig;
+  const url = 'https://wa.me/' + (dig.length >= 12 ? dig : '') + '?text=' + encodeURIComponent(msg);
+  window.open(url, '_blank');
+}
+async function arecExcluir(id){
+  const l = arecLer(), x = l.find(v => String(v.id) === String(id)); if (!x) return;
+  if (!await orcaonConfirmar('Apagar o "A receber" de ' + x.cliente + '? Isso não apaga o cliente nem o orçamento.', 'Apagar', 'Cancelar')) return;
+  arecGravar(l.filter(v => String(v.id) !== String(id)));
+  const m = document.getElementById('arec-detalhe'); if (m) m.remove();
+  arecAtualizarTudo();
+}
+function arecGerarRecibo(id){
+  const x = arecLer().find(v => String(v.id) === String(id)); if (!x) return;
+  const pago = arecPago(x); if (pago <= 0) return;
+  const m = document.getElementById('arec-detalhe'); if (m) m.remove();
+  window.__arecReciboExtra = { valor: pago, referente: (x.titulo || 'Serviço') + (arecFalta(x) > 0.004 ? ' (valor recebido até agora)' : ''), t: Date.now() };
+  if (typeof window.orcaNovoReciboPara === 'function') window.orcaNovoReciboPara({ nome: x.cliente, contato: x.contato || '', documento: '' });
+  else abrirModelosRecibo();
+}
+// Depois de escolher o modelo de recibo, preenche valor e "referente a"
+(function(){
+  const sel = window.selecionarModeloRecibo;
+  if (typeof sel !== 'function') return;
+  window.selecionarModeloRecibo = function(){
+    const r = sel.apply(this, arguments), ex = window.__arecReciboExtra;
+    if (ex && Date.now() - ex.t < 10 * 60 * 1000) {
+      window.__arecReciboExtra = null;
+      setTimeout(function(){
+        const v = document.getElementById('rec-valor'), ref = document.getElementById('rec-referente');
+        if (v) { v.value = fmtBRL(ex.valor); v.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (ref) { ref.value = ex.referente; ref.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (typeof atualizarRecibo === 'function') atualizarRecibo();
+      }, 140);
+    }
+    return r;
+  };
+})();
+
+function arecDetalhe(id){
+  const x = arecLer().find(v => String(v.id) === String(id)); if (!x) return;
+  let m = document.getElementById('arec-detalhe'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'arec-detalhe'; m.className = 'arec-modal';
+  const prox = arecProxima(x), t = arecTag(prox), pg = arecPago(x), tot = pg + arecFalta(x), sid = esc(x.id);
+  const linhas = x.parcelas.slice().sort((a, b) => String(a.venc).localeCompare(String(b.venc))).map(function(p, i){
+    const ok = !!p.pagoEm, agora = !ok && prox && p.id === prox.id;
+    const l2 = ok ? '<span>Pago em ' + fmtData(p.pagoEm) + '</span><button type="button" class="arec-mini des" onclick="arecDesfazer(\'' + sid + '\',\'' + esc(p.id) + '\')">desfazer</button>'
+      : '<span class="' + (arecDias(p.venc) <= 1 ? 't-red' : '') + '">' + arecQuando(p).replace(/^./, c => c.toUpperCase()) + '</span><button type="button" class="arec-mini" onclick="arecRecebi(\'' + sid + '\',\'' + esc(p.id) + '\')">Recebi</button>';
+    return '<div class="arec-st"><div class="arec-pt ' + (ok ? 'ok' : agora ? 'now' : '') + '">' + (ok ? '✓' : (p.tipo === 'entrada' ? 'E' : i + (x.parcelas[0].tipo === 'entrada' ? 0 : 1))) + '</div><div class="arec-l1"><span>' + esc(p.rot) + '</span><span>' + fmtBRL(p.valor) + '</span></div><div class="arec-l2">' + l2 + '</div></div>';
+  }).join('');
+  m.innerHTML = '<div class="arec-folha" role="dialog" aria-label="A receber de ' + esc(x.cliente) + '">' +
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="arec-av ' + t.cls + '" style="width:46px;height:46px;font-size:18px">' + arecIniciais(x.cliente) + '</div><div style="flex:1;min-width:0"><b style="font-size:17px">' + esc(x.cliente) + '</b><div class="arec-mut">' + esc(x.titulo || 'Serviço') + (x.contato ? ' · ' + esc(x.contato) : '') + '</div></div><span class="arec-tag ' + t.cls + '">' + t.txt + '</span></div>' +
+    '<div class="arec-bar"><i style="width:' + (tot ? Math.round(pg / tot * 100) : 0) + '%"></i></div>' +
+    '<div class="arec-row"><span>Pago <b>' + fmtBRL(pg) + '</b></span><span>de ' + fmtBRL(tot) + '</span></div>' +
+    '<div class="arec-tl">' + linhas + '</div>' +
+    (prox ? '<div class="arec-acts"><button type="button" class="arec-bt bg" onclick="arecLembrar(\'' + sid + '\')">Lembrar cliente</button><button type="button" class="arec-bt by" onclick="arecRecebi(\'' + sid + '\')">Recebi ✓</button></div>' : '') +
+    (pg > 0 ? '<button type="button" class="arec-bt bo" style="width:100%;margin-top:8px" onclick="arecGerarRecibo(\'' + sid + '\')">Gerar recibo do que foi pago</button>' : '') +
+    '<div class="arec-rodape"><button type="button" class="arec-bt bx" onclick="arecExcluir(\'' + sid + '\')">Apagar</button><button type="button" class="arec-bt bo" onclick="document.getElementById(\'arec-detalhe\').remove()">Fechar</button></div></div>';
+  m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+}
+
+function arecClientesSalvos(){ try { const a = JSON.parse(localStorage.getItem('orcaon_clientes_v2') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function arecNovo(pre){
+  pre = pre || {};
+  let m = document.getElementById('arec-novo'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'arec-novo'; m.className = 'arec-modal';
+  const orcs = (typeof orcamentosOrdenados === 'function' ? orcamentosOrdenados() : []).filter(o => statusOrc(o) !== 'Total recebido').slice(0, 40);
+  const clis = arecClientesSalvos();
+  const hoje = hojeISO();
+  m.innerHTML = '<div class="arec-folha" role="dialog" aria-label="Novo a receber"><h2>Novo a receber</h2>' +
+    (orcs.length ? '<div class="arec-f"><label for="arec-orc">PUXAR DE UM ORÇAMENTO (OPCIONAL)</label><select id="arec-orc"><option value="">Não, vou digitar</option>' + orcs.map(o => '<option value="' + esc(o.id) + '">#' + esc(o.numero) + ' · ' + esc(o.cliente || 'Sem nome') + ' · ' + fmtBRL(o.total) + '</option>').join('') + '</select></div>' : '') +
+    '<div class="arec-f"><label for="arec-cli">CLIENTE</label><input id="arec-cli" list="arec-cli-lista" maxlength="100" autocomplete="off" placeholder="Nome do cliente"><datalist id="arec-cli-lista">' + clis.map(c => '<option value="' + esc(c.nome) + '">').join('') + '</datalist></div>' +
+    '<div class="arec-f"><label for="arec-tel">WHATSAPP DO CLIENTE (OPCIONAL)</label><input id="arec-tel" type="tel" inputmode="tel" maxlength="16" placeholder="(51) 99999-9999"></div>' +
+    '<div class="arec-f"><label for="arec-serv">SERVIÇO</label><input id="arec-serv" maxlength="80" placeholder="Ex.: Pintura da casa"></div>' +
+    '<div class="arec-f"><label for="arec-total">VALOR TOTAL</label><input id="arec-total" inputmode="decimal" placeholder="R$ 0,00" style="font-weight:800;font-size:18px"></div>' +
+    '<div class="arec-f"><label>ENTRADA</label><div class="arec-chips" id="arec-ent"><button type="button" class="arec-chip" data-v="0">Sem</button><button type="button" class="arec-chip" data-v="30">30%</button><button type="button" class="arec-chip on" data-v="50">50%</button><button type="button" class="arec-chip" data-v="outro">Outro</button></div>' +
+    '<input id="arec-ent-outro" inputmode="decimal" placeholder="Valor da entrada (R$)" style="display:none;margin-top:8px">' +
+    '<label class="arec-check" id="arec-ent-pago-l"><input type="checkbox" id="arec-ent-pago" checked> A entrada já foi paga hoje</label></div>' +
+    '<div class="arec-f"><label>O RESTO</label><div class="arec-seg" id="arec-modo"><button type="button" data-v="fim">No fim do serviço</button><button type="button" class="on" data-v="mes">Por mês</button></div></div>' +
+    '<div class="arec-f" id="arec-f-parc"><label>PARCELAS</label><div class="arec-chips" id="arec-parc"><button type="button" class="arec-chip" data-v="1">1x</button><button type="button" class="arec-chip on" data-v="2">2x</button><button type="button" class="arec-chip" data-v="3">3x</button><button type="button" class="arec-chip" data-v="4">4x</button><button type="button" class="arec-chip" data-v="mais">+</button></div><input id="arec-parc-mais" type="number" min="2" max="36" inputmode="numeric" placeholder="Quantas parcelas?" style="display:none;margin-top:8px"></div>' +
+    '<div class="arec-f"><label for="arec-data" id="arec-data-l">PRIMEIRA PARCELA EM</label><input id="arec-data" type="date" value="' + arecAddMeses(hoje, 1) + '"></div>' +
+    '<div class="arec-plano" id="arec-plano"></div>' +
+    '<div class="arec-rodape"><button type="button" class="arec-bt bo" onclick="document.getElementById(\'arec-novo\').remove()">Cancelar</button><button type="button" class="arec-bt by" style="font-size:15px" id="arec-salvar">Salvar</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+  const $ = id => m.querySelector('#' + id);
+  let ent = '50', modo = 'mes', parc = '2', orcId = null;
+  const mascTel = v => { let d = String(v || '').replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d ? '(' + d : ''; if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2); if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6); return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7); };
+  function plano(){
+    const total = arecCent(parseBRL($('arec-total').value));
+    let vEnt = ent === 'outro' ? arecCent(parseBRL($('arec-ent-outro').value)) : arecCent(total * (Number(ent) || 0) / 100);
+    vEnt = Math.min(vEnt, total);
+    const resto = arecCent(total - vEnt), data = $('arec-data').value || hoje, ps = [];
+    if (vEnt > 0) ps.push({ tipo: 'entrada', rot: 'Entrada' + (ent !== 'outro' && ent !== '0' ? ' ' + ent + '%' : ''), valor: vEnt, venc: hoje, pagoEm: $('arec-ent-pago').checked ? hoje : '' });
+    if (resto > 0) {
+      if (modo === 'fim') ps.push({ tipo: 'parcela', rot: vEnt > 0 ? 'Restante (fim do serviço)' : 'Pagamento (fim do serviço)', valor: resto, venc: data, pagoEm: '' });
+      else {
+        const n = Math.max(1, Math.min(36, parc === 'mais' ? (parseInt($('arec-parc-mais').value, 10) || 2) : Number(parc)));
+        const base = Math.floor(resto / n * 100) / 100;
+        for (let i = 0; i < n; i++) {
+          const v = i === n - 1 ? arecCent(resto - base * (n - 1)) : base;
+          ps.push({ tipo: 'parcela', rot: n === 1 ? 'Parcela única' : 'Parcela ' + (i + 1) + ' de ' + n, valor: v, venc: arecAddMeses(data, i), pagoEm: '' });
+        }
+      }
+    }
+    return { total, ps };
+  }
+  function desenhar(){
+    $('arec-ent-outro').style.display = ent === 'outro' ? '' : 'none';
+    $('arec-ent-pago-l').style.display = ent === '0' ? 'none' : '';
+    $('arec-f-parc').style.display = modo === 'mes' ? '' : 'none';
+    $('arec-parc-mais').style.display = parc === 'mais' ? '' : 'none';
+    $('arec-data-l').textContent = modo === 'mes' ? 'PRIMEIRA PARCELA EM' : 'DATA PARA RECEBER O RESTO';
+    const pl = plano();
+    $('arec-plano').innerHTML = pl.total > 0 && pl.ps.length
+      ? pl.ps.map((p, i) => '<div class="arec-pl"><div class="arec-n' + (p.pagoEm ? ' ok' : '') + '">' + (p.pagoEm ? '✓' : (p.tipo === 'entrada' ? 'E' : i + (pl.ps[0].tipo === 'entrada' ? 0 : 1))) + '</div><span>' + esc(p.rot) + ' · ' + (p.pagoEm ? 'hoje' : fmtData(p.venc)) + '</span><b>' + fmtBRL(p.valor) + '</b></div>').join('')
+      : '<div class="arec-pl"><span class="arec-mut">Digite o valor total para ver as datas e os valores.</span></div>';
+  }
+  function grupo(id, cb){ $(id).addEventListener('click', function(e){ const b = e.target.closest('button[data-v]'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.v); desenhar(); }); }
+  grupo('arec-ent', v => { ent = v; if (v === 'outro') setTimeout(() => $('arec-ent-outro').focus(), 0); });
+  grupo('arec-modo', v => { modo = v; const d = $('arec-data'); d.value = v === 'mes' ? arecAddMeses(hoje, 1) : arecAddDias(hoje, 7); });
+  grupo('arec-parc', v => { parc = v; if (v === 'mais') setTimeout(() => $('arec-parc-mais').focus(), 0); });
+  ['arec-total', 'arec-ent-outro', 'arec-parc-mais', 'arec-data', 'arec-ent-pago'].forEach(id => $(id).addEventListener('input', desenhar));
+  $('arec-ent-pago').addEventListener('change', desenhar);
+  $('arec-tel').addEventListener('input', function(){ this.value = mascTel(this.value); });
+  $('arec-cli').addEventListener('change', function(){
+    const c = clis.find(c => String(c.nome || '').trim().toLowerCase() === this.value.trim().toLowerCase());
+    if (c && c.contato && !$('arec-tel').value) $('arec-tel').value = mascTel(c.contato);
+  });
+  const sel = $('arec-orc');
+  if (sel) sel.addEventListener('change', function(){
+    const o = orcs.find(o => String(o.id) === this.value); orcId = o ? o.id : null; if (!o) return;
+    $('arec-cli').value = o.cliente || ''; if (o.whatsapp) $('arec-tel').value = mascTel(o.whatsapp);
+    $('arec-serv').value = o.titulo || ''; $('arec-total').value = fmtBRL(o.total); desenhar();
+  });
+  if (pre.cliente) $('arec-cli').value = pre.cliente;
+  if (pre.contato) $('arec-tel').value = mascTel(pre.contato);
+  $('arec-salvar').addEventListener('click', function(){
+    const cliente = $('arec-cli').value.trim(), pl = plano();
+    if (!cliente) { orcaonAvisar('Informe o nome do cliente.'); $('arec-cli').focus(); return; }
+    if (!(pl.total > 0)) { orcaonAvisar('Informe o valor total.'); $('arec-total').focus(); return; }
+    if (ent === 'outro' && parseBRL($('arec-ent-outro').value) > pl.total) { orcaonAvisar('A entrada não pode ser maior que o valor total.'); return; }
+    const tel = $('arec-tel').value.trim(), dg = tel.replace(/\D/g, '');
+    if (tel && (dg.length < 10 || dg.length > 11)) { orcaonAvisar('Confira o WhatsApp do cliente (com DDD).'); $('arec-tel').focus(); return; }
+    const id = 'ar-' + Date.now();
+    const x = { id, cliente, contato: tel, titulo: $('arec-serv').value.trim(), orcId, total: pl.total, modo, criado: Date.now(),
+      parcelas: pl.ps.map((p, i) => Object.assign({ id: id + '-' + i }, p)) };
+    const l = arecLer(); l.push(x); arecGravar(l);
+    try { if (typeof window.orcaUpsertCliente === 'function') window.orcaUpsertCliente(cliente, tel); } catch (e) {}
+    arecMarcarOrcamento(x);
+    m.remove(); arecAberto = true; arecAtualizarTudo();
+    orcaonAvisar(arecFalta(x) > 0.004 ? 'Salvo! O app avisa quando o dia de pagamento estiver chegando.' : 'Salvo! Esse serviço já está todo pago.');
+  });
+  desenhar();
+}
+// Dentro do cartão do cliente (aba Clientes)
+window.arecHtmlCliente = function(c){
+  const n = String(c.nome || '').trim().toLowerCase(), d = String(c.contato || '').replace(/\D/g, '');
+  const meus = arecAtivos().filter(x => String(x.cliente || '').trim().toLowerCase() === n || (d.length >= 10 && String(x.contato || '').replace(/\D/g, '').slice(-10) === d.slice(-10)));
+  return meus.map(function(x){ const t = arecTag(arecProxima(x)); return '<button type="button" class="cli-arec-bt ' + t.cls + '" onclick="arecDetalhe(\'' + esc(x.id) + '\')">💰 A receber: falta ' + fmtBRL(arecFalta(x)) + ' · ' + t.txt + '</button>'; }).join('');
+};
+// Aviso ao abrir o app (uma vez por vez que o app é aberto)
+function arecAvisoAbertura(){
+  try { if (sessionStorage.getItem('orcaon_arec_avisou')) return; } catch (e) {}
+  const urg = arecOrdenados().map(x => ({ x, p: arecProxima(x) })).filter(o => o.p && arecDias(o.p.venc) <= 1);
+  if (!urg.length) return;
+  try { sessionStorage.setItem('orcaon_arec_avisou', '1'); } catch (e) {}
+  const u = urg[0], d = arecDias(u.p.venc), quando = d < 0 ? 'Atrasado' : d === 0 ? 'Hoje' : 'Amanhã';
+  const t = document.createElement('div'); t.className = 'arec-toast'; t.setAttribute('role', 'status');
+  t.innerHTML = '<div class="arec-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div><b>' + quando + ': ' + esc(u.x.cliente) + '</b><span>' + esc(u.p.rot) + ' · ' + fmtBRL(u.p.valor) + (urg.length > 1 ? ' · e mais ' + (urg.length - 1) : '') + '</span></div>';
+  t.onclick = function(){ t.remove(); arecDetalhe(u.x.id); };
+  document.body.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on')));
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 600); }, 6500);
+}
+(function(){
+  const ss = window.showScreen;
+  if (typeof ss === 'function') window.showScreen = function(id){ const r = ss.apply(this, arguments); if (id === 'screen-main') { arecRender(); setTimeout(arecAvisoAbertura, 900); } return r; };
+  const sp = window.switchPage;
+  if (typeof sp === 'function') window.switchPage = function(p){ const r = sp.apply(this, arguments); if (p === 'home') arecRender(); return r; };
+  try { arecRender(); } catch (e) {}
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) arecRender(); });
+})();
+
+// ===================== ANIMAÇÃO DE "IMPRESSÃO" AO FINALIZAR =====================
+window.orcaAnimarImpressao = function(tipo, d, depois){
+  const fim = typeof depois === 'function' ? depois : function(){};
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fim(); return; }
+  const empresa = (function(){ try { return localStorage.getItem('orcaon_perfil_empresa') || localStorage.getItem('orcaon_perfil_nome') || 'OrçaOn'; } catch (e) { return 'OrçaOn'; } })();
+  const L = (a, b) => '<div class="imp-l"><span>' + a + '</span><span>' + b + '</span></div>';
+  let corpo;
+  if (tipo === 'recibo') {
+    corpo = '<div class="imp-faixa">' + esc(empresa) + '<small>★ RECIBO Nº ' + esc(d.numero || '—') + ' ★</small></div>' +
+      '<div class="imp-c">Recibo de pagamento</div><div class="imp-pts">• • • • • • • • • •</div>' +
+      L('CLIENTE:', esc(d.cliente || '')) + L('DATA:', esc(fmtData(d.data) || fmtData(hojeISO()))) +
+      (d.referente ? '<div class="imp-hr"></div><div style="line-height:1.5">Referente a: ' + esc(d.referente) + '</div>' : '') +
+      '<div class="imp-hr"></div><div class="imp-tot"><span>VALOR:</span><span>' + fmtBRL(d.valor) + '</span></div>';
+  } else {
+    const itens = (d.itens || []).slice(0, 4).map(i => '<div class="imp-l"><span>' + esc(String(i.qtd || 1).replace('.', ',')) + ' ' + esc(i.desc || 'Item') + '</span><span>' + fmtBRL((Number(i.qtd) || 1) * (Number(i.valor) || 0)).replace('R$ ', '') + '</span></div>').join('');
+    corpo = '<div class="imp-faixa">' + esc(empresa) + '<small>★ ORÇAMENTO Nº ' + esc(d.numero || '—') + ' ★</small></div>' +
+      '<div class="imp-c">' + esc(d.titulo || 'Orçamento') + '</div><div class="imp-pts">• • • • • • • • • •</div>' +
+      L('CLIENTE:', esc(d.cliente || '')) + L('DATA:', esc(fmtData(d.data) || fmtData(hojeISO()))) +
+      '<div class="imp-hr"></div>' + itens + ((d.itens || []).length > 4 ? '<div class="imp-l"><span>…</span><span></span></div>' : '') +
+      '<div class="imp-hr"></div><div class="imp-tot"><span>TOTAL:</span><span>' + fmtBRL(d.total) + '</span></div>';
+  }
+  const v = document.createElement('div'); v.className = 'imp-veu'; v.setAttribute('role', 'status'); v.setAttribute('aria-label', 'Gerando ' + (tipo === 'recibo' ? 'recibo' : 'orçamento'));
+  v.innerHTML = '<div class="imp-impressora"><div class="imp-led"></div></div><div class="imp-fenda"><div class="imp-rasga"><div class="imp-papel">' + corpo + '</div></div></div>' +
+    '<div class="imp-pilula"><span class="t1">Gerando…</span><span class="t2">✓ ' + (tipo === 'recibo' ? 'Recibo pronto!' : 'Orçamento pronto!') + '</span></div><div class="imp-pular">toque para pular</div>';
+  let acabou = false;
+  const sair = function(){ if (acabou) return; acabou = true; v.classList.add('sai'); setTimeout(function(){ v.remove(); fim(); }, 300); };
+  v.addEventListener('click', sair);
+  document.body.appendChild(v);
+  requestAnimationFrame(() => v.classList.add('on'));
+  setTimeout(sair, 3700);
+};
+(function(){
+  const ps = window.pushAndShow;
+  if (typeof ps !== 'function') return;
+  window.pushAndShow = function(id){
+    const r = ps.apply(this, arguments);
+    if (id === 'screen-pos-salvar') {
+      try {
+        const o = orcamentos.find(x => x.id === ultimoOrcamentoId);
+        if (o) window.orcaAnimarImpressao('orcamento', o);
+      } catch (e) {}
+    }
+    return r;
+  };
+})();
+</script>
+
 </body>
 </html>
