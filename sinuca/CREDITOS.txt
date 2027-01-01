@@ -1,0 +1,5 @@
+Bibliotecas usadas nesta pasta
+
+- three.js r128 (MIT) - https://threejs.org
+- MQTT.js 5.10.4 (MIT) - https://github.com/mqttjs/MQTT.js
+- Personagens: Microsoft Rocketbox (MIT) - ver gente/LICENCA-ROCKETBOX.txt
