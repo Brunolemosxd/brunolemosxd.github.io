@@ -12920,7 +12920,7 @@ body.light .arec-card,body.light .arec-folha{color:#fff}
 @keyframes impSome{to{opacity:0}}
 @keyframes impAparece{to{opacity:1}}
 
-/* ===== TEMA DE NATAL (1º/12 a 6/01, só no modo escuro) ===== */
+/* ===== TEMA DE NATAL (1º/12 a 31/12, só no modo escuro) ===== */
 .natal-luzes,.natal-neve,.natal-recado{display:none}
 body.natal:not(.light) #screen-main .app-header{padding-top:38px}
 body.natal:not(.light) .natal-luzes{display:block;position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;z-index:2;overflow:hidden}
@@ -12992,7 +12992,7 @@ body.natal:not(.light) .nav-bola::after{content:"";position:absolute;top:-17px;l
 
 // ===================== TEMA DE NATAL =====================
 const NATAL_KEY = 'orcaon_tema_natal';
-function natalTemporada(d){ d = d || new Date(); const m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
+function natalTemporada(d){ d = d || new Date(); return d.getMonth() === 11; }
 function natalLigado(){ if (!natalTemporada()) return false; try { return localStorage.getItem(NATAL_KEY) !== 'off'; } catch (e) { return true; } }
 function natalSaudacao(){
   if (!natalLigado()) return '';
